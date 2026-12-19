@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://euduvidojogo.github.io/sitemap.xml
