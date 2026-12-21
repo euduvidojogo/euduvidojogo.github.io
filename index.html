@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Eu Duvido! Jogo do duvido online com quase 400 temas para jogar com amigos</title>
+<meta name="claude:search" content="Jogo de festa do duvido em português para jogar em duplas no celular ou na TV. Tem menu inicial, montagem das duplas, roleta de temas secretos, leilão de lances, cronômetro e placar. Visual amarelo e vermelho de programa de auditório, parecido com o quadro Duvido da Roda de Bobo.">
 <meta name="description" content="Jogo do duvido grátis para jogar com os amigos: sorteie o tema, aposte quantos itens consegue falar e grite “Duvido!”. Quase 400 temas, cronômetro, placar e modo TV.">
 <meta name="theme-color" content="#FFD60A">
 <meta name="robots" content="index,follow">
@@ -30,8 +31,8 @@
 @font-face{font-family:Archivo;src:url(archivo-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Archivo;src:url(archivo-600.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:Archivo;src:url(archivo-700.woff2) format("woff2");font-weight:700;font-display:swap}
-:root{color-scheme:light;--bg:#FFD60A;--ink:#111;--logo:#111;--sheet:#fff;--chip:rgba(0,0,0,.09);--line:rgba(0,0,0,.15);--ok:#0b6b2e;--no:#b0170e;--red:#FF3B30;--y:#FFD60A}
-@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#FFD60A,#15130b);--ink:light-dark(#111,#f4efe2);--logo:light-dark(#111,#FFD60A);--sheet:light-dark(#fff,#1d1b12);--chip:light-dark(rgba(0,0,0,.09),rgba(255,255,255,.09));--line:light-dark(rgba(0,0,0,.15),rgba(255,255,255,.15));--ok:light-dark(#0b6b2e,#6be39a);--no:light-dark(#b0170e,#ff7a72)}}
+:root{color-scheme:light;--bg:#FFD60A;--ink:#111;--logo:#111;--sheet:#fff;--chip:rgba(0,0,0,.09);--line:rgba(0,0,0,.15);--ok:#0b6b2e;--no:#b0170e;--red:#FF3B30;--y:#FFD60A;--solid:#111;--onsolid:#FFD60A}
+@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#FFD60A,#15130b);--ink:light-dark(#111,#f4efe2);--logo:light-dark(#111,#FFD60A);--sheet:light-dark(#fff,#1d1b12);--chip:light-dark(rgba(0,0,0,.09),rgba(255,255,255,.09));--line:light-dark(rgba(0,0,0,.15),rgba(255,255,255,.15));--ok:light-dark(#0b6b2e,#6be39a);--no:light-dark(#b0170e,#ff7a72);--solid:light-dark(#111,#FFD60A);--onsolid:light-dark(#FFD60A,#111)}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
@@ -44,16 +45,72 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body data-view="home">
 
 <style>
-.top{padding:14px 0 6px}
-.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.logo{font-size:clamp(38px,9vw,56px);color:var(--logo);text-transform:uppercase;flex:1 1 auto;white-space:nowrap;padding:4px 0}
-.logo b{display:inline-block;background:var(--red);color:#fff;padding:0 .16em;transform:rotate(-3deg);border-radius:8px;font-weight:400}
+.view{display:none}
+body[data-view=home] #vHome,body[data-view=nova] #vPrep,body[data-view=jogo] #vGame{display:block}
+/* ---------- home ---------- */
+.hero{min-height:100svh;display:flex;flex-direction:column;padding:14px 0 26px;position:relative;overflow:hidden}
+.hero .wrap{display:flex;flex-direction:column;flex:1;width:100%}
+.htools{display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.htools button{background:var(--chip);color:var(--ink);font-weight:600;font-size:14px;min-height:40px;padding:8px 12px}
+.hmid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:18px 0 10px}
+.kick{font-weight:700;font-size:15px;letter-spacing:.04em;text-transform:uppercase;margin:0 0 6px;opacity:.8}
+.hlogo{font-size:clamp(72px,21vw,150px);color:var(--logo);text-transform:uppercase;line-height:.92}
+.hlogo b{display:inline-block;background:var(--red);color:#fff;padding:0 .14em;transform:rotate(-4deg);border-radius:14px;font-weight:400;margin-top:.06em;box-shadow:0 8px 0 rgba(0,0,0,.18)}
+.hcard{background:#fff;color:#111;border-radius:20px;padding:12px 18px 14px;margin:26px auto 8px;width:min(100%,360px);transform:rotate(2deg);box-shadow:0 8px 0 #111;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+.hcard.flip{transform:rotate(-3deg) scale(.92);opacity:.25}
+.hcard span{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:#111;border-radius:999px;padding:3px 10px}
+.hcard strong{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:clamp(24px,6.5vw,32px);text-transform:uppercase;line-height:1.05;margin-top:8px;min-height:2.1em;display:grid;place-items:center}
+.hsay{font-size:15px;font-weight:600;margin:6px 0 0;opacity:.85}
+.hgo{width:min(100%,440px);margin:18px auto 0;display:flex;flex-direction:column;gap:12px}
+.hgo .big{box-shadow:0 6px 0 rgba(0,0,0,.35)}
+.wh{background:#fff;color:#111}
+.blk{background:var(--solid);color:var(--onsolid)}
+.badge{display:block;font-family:Archivo,sans-serif;font-size:13px;font-weight:700;text-transform:none;letter-spacing:0;color:var(--red);margin-top:2px}
+.resume{background:var(--sheet);color:var(--ink);border-radius:18px;padding:12px 14px;text-align:left;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.resume small{display:block;font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--no)}
+.resume .rsc{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-top:6px;font-weight:600}
+.resume .rsc i{font-style:normal;font-family:Anton,sans-serif;font-size:22px;margin-left:6px;background:var(--chip);border-radius:999px;padding:0 9px;display:inline-block;line-height:1.35}.resume .rsc .ld i{background:var(--red);color:#fff}
+.hmeta{text-align:center;font-size:14px;font-weight:600;opacity:.75;margin:22px 0 0}
+.hmeta a{color:inherit;display:inline-block;padding:12px 6px;min-height:44px}
+.hdown{display:block;margin:10px auto 0;font-size:14px;font-weight:700;color:inherit;opacity:.65;text-decoration:none;text-align:center}
+/* ---------- nova partida ---------- */
+#vPrep{padding:14px 0 170px}
+
+.phead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.phead .ghost{flex:none}
+.phead p{margin:0;font-weight:700;letter-spacing:.06em;font-size:13px;opacity:.75}
+#prep h2{font-size:clamp(44px,11vw,70px);text-transform:uppercase;line-height:.95}
+#prep .lead{margin:6px 0 14px;font-weight:600}
+.pcard{background:var(--sheet);color:var(--ink);border-radius:22px;padding:14px 14px 16px;margin-top:12px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.pcard h4{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:17px}
+.pcard h4 .num{font-family:Anton,sans-serif;font-weight:400;background:var(--solid);color:var(--onsolid);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:17px;flex:none}
+.pcard h5{margin:14px 0 6px;font-size:14px;opacity:.8}
+.duorow{background:var(--chip);border-radius:16px;padding:10px;margin-bottom:10px}
+.duorow .dh{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px;margin-bottom:6px}
+.duorow .dh button{background:transparent;color:var(--ink);min-height:36px;padding:4px 10px;font-size:14px;opacity:.7}
+.duorow label{display:flex;flex-direction:column;align-items:stretch;gap:4px;margin-top:8px}
+.duorow label span{font-size:13px;font-weight:700;align-self:flex-start;padding:2px 10px;border-radius:999px;background:var(--sheet)}
+.duorow label span.a{background:var(--y);color:#111}
+.duorow input{flex:1;border:2px solid var(--line);background:var(--sheet);color:var(--ink);border-radius:12px;padding:10px 12px;min-height:46px}
+.prow{display:flex;gap:8px;flex-wrap:wrap}
+.prow button{flex:1 1 140px}
+.pstart{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);z-index:6}
+.pstart .big{max-width:788px;margin:0 auto}
+/* ---------- topo do jogo ---------- */
+.gbar{position:sticky;top:0;z-index:8;background:var(--bg);padding:8px 0;box-shadow:0 1px 0 var(--line)}
+.gin{display:flex;align-items:center;gap:6px}
+.gin button{min-height:42px;padding:8px 12px;font-weight:700;font-size:15px;white-space:nowrap}
+.glogo{flex:1;text-align:center;font-family:Anton,sans-serif;font-size:24px;text-transform:uppercase;color:var(--logo);white-space:nowrap;overflow:hidden}
+.glogo b{font-weight:400;background:var(--red);color:#fff;padding:0 .15em;border-radius:6px;display:inline-block;transform:rotate(-3deg)}
+.rst{background:var(--chip);color:var(--ink)}
+@media(max-height:700px){.hsay{display:none}.hcard{margin:14px auto 4px;padding:8px 14px 10px}.hcard strong{min-height:0}.hlogo{font-size:clamp(56px,17vw,96px)}.hmid{padding:6px 0}.hmeta{margin-top:10px}body.ing .hcard{display:none}}
+@media(max-width:430px){.glogo{font-size:0;flex:1}.gin button{padding:8px 10px;font-size:14px}}
+.top{padding:0 0 4px}
 .ghost{background:var(--chip);color:var(--ink);font-weight:600}
-.tools{display:flex;gap:6px;flex-wrap:wrap}
-.score{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.score{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
 .pc{display:flex;align-items:center;gap:10px;background:#111;color:#fff;border-radius:999px;padding:5px 5px 5px 14px;font-weight:600;border:3px solid transparent}
 .pc i{font-style:normal;background:var(--y);color:#111;font-family:Anton,sans-serif;min-width:36px;height:36px;display:grid;place-items:center;border-radius:999px;font-size:20px;padding:0 8px}
 .pc small{font-size:12px;opacity:.7;font-weight:500;display:block;line-height:1}
@@ -62,23 +119,82 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .pc.lead i{background:var(--red);color:#fff}
 .goal{opacity:.75;font-weight:600;align-self:center;padding:0 6px}
 </style>
-<header class="top" id="top">
-  <div class="wrap">
-    <div class="bar">
-      <h1 class="logo">Eu <b>Duvido!</b></h1>
-      <div class="tools">
-        <button class="ghost" id="bSom" data-a="som" aria-pressed="true">Som: ligado</button>
-        <button class="ghost" id="bTv" data-a="tv" aria-pressed="false">Modo TV</button>
-        <button class="ghost" data-a="tuto">Como jogar</button>
-        <button class="ghost" data-a="setup">Jogadores e regras</button>
-      </div>
-    </div>
-    <div class="score" id="score"></div>
-  </div>
-</header>
-
 <style>
-.stage{background:radial-gradient(120% 70% at 50% -10%,#303030,#0c0c0c 62%);color:#fff;border-radius:28px;padding:18px 16px 22px;box-shadow:0 14px 0 -4px rgba(0,0,0,.28);scroll-margin-top:8px}
+.below{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px;padding-top:30px;padding-bottom:10px}
+.below h2{font-size:28px;text-transform:uppercase;margin-bottom:8px}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{border-top:1px solid var(--line);padding:8px 0;font-size:15px}
+.hist .ok{color:var(--ok);font-weight:700}
+.hist .no{color:var(--no);font-weight:700}
+.rules{margin:0;padding-left:20px}
+.rules li{margin-bottom:6px}
+.empty{opacity:.7;font-size:15px}
+.faq details{border-top:1px solid var(--line);padding:10px 0}
+.faq summary{font-weight:700;cursor:pointer;min-height:28px}
+.faq p{margin:6px 0 0}
+.foot{padding:20px 0 40px;font-size:14px}
+.foot a{color:inherit;font-weight:700}
+</style>
+<div class="view" id="vHome">
+  <header class="hero">
+    <div class="wrap">
+      <div class="htools">
+        <button data-a="som" class="bSom" aria-pressed="true">Som: ligado</button>
+        <button data-a="tv" class="bTv" aria-pressed="false">Modo TV</button>
+      </div>
+      <div class="hmid">
+        <p class="kick">O jogo de festa pra jogar em dupla</p>
+        <h1 class="hlogo">Eu <b>Duvido!</b></h1>
+        <div class="hcard" id="hcard" aria-hidden="true"><span id="hcCat">Futebol</span><strong id="hcT">Times do Brasileirão</strong></div>
+        <p class="hsay" id="hsay">“Eu duvido que você fale 8!”</p>
+        <div class="hgo" id="hgo"><button class="big red" data-a="fresh">Nova partida</button><button class="big wh" data-a="tuto">Como jogar</button></div>
+      </div>
+      <p class="hmeta"><span id="hmetaN">Quase 400</span> temas · cronômetro · placar · modo TV · grátis<br><a href="temas.html">Ver a lista de temas</a></p>
+    </div>
+  </header>
+  <section class="wrap below" aria-label="Regras">
+    <div>
+      <h2>Como jogar</h2>
+      <ol class="rules">
+        <li>Formem duplas. Em cada dupla, um <b>aposta</b> e o outro <b>responde</b>; a cada rodada eles trocam.</li>
+        <li>Os apostadores sorteiam o tema e leem em segredo. Quem responde não pode olhar a tela.</li>
+        <li><b>Leilão:</b> os apostadores vão subindo o lance (“eu falo 6”, “eu falo 7”) até um gritar <b>“Duvido!”</b>.</li>
+        <li>O respondedor da dupla que deu o último lance descobre o tema e tem que falar aquela quantidade antes do tempo acabar. Alguém toca no +1 a cada acerto, ou digita o que foi dito para o jogo pegar repetição.</li>
+        <li>Cumpriu? Ponto da dupla. Travou ou o tempo acabou? Ponto de quem duvidou. Item duvidoso? <b>Contestar</b> para o tempo e quem está fora decide.</li>
+      </ol>
+    </div>
+    <div>
+      <h2>Temas</h2>
+      <p id="tcount">Quase 400 temas em 14 categorias.</p>
+      <p><a href="temas.html" style="color:inherit;font-weight:700">Ver a lista completa de temas para o jogo do duvido</a></p>
+    </div>
+  </section>
+  <section class="wrap below faq" aria-label="Perguntas frequentes">
+    <div>
+      <h2>Perguntas frequentes</h2>
+      <details><summary>O que é o jogo do duvido?</summary><p>É uma brincadeira de roda: sai um tema, como “capitais da Europa”, e os jogadores apostam quantos itens conseguem falar. Quando alguém acha que o outro não consegue, grita “Duvido!” e a pessoa tem que provar falando tudo dentro do tempo.</p></details>
+      <details><summary>Precisa baixar alguma coisa?</summary><p>Não. Funciona no navegador do celular, do computador ou da TV, e é grátis. Dá para adicionar à tela inicial e jogar até sem internet depois da primeira visita.</p></details>
+      <details><summary>Quantas pessoas podem jogar?</summary><p>O jeito mais divertido é dupla contra dupla (4 pessoas), passando um celular só ou espelhando na TV. Dá para colocar mais duplas, ou jogar cada um por si.</p></details>
+      <details><summary>Dá para criar temas próprios?</summary><p>Sim. Durante a partida, em “Ajustes”, escreva um tema por linha em “Temas da galera” e eles entram na roleta.</p></details>
+    </div>
+  </section>
+  <footer class="wrap foot">Eu Duvido! é um jogo de festa gratuito, inspirado nas brincadeiras de roda dos programas de auditório. Feito para jogar junto, no mesmo lugar.</footer>
+</div>
+
+<div class="view" id="vPrep"><div class="wrap" id="prep"></div></div>
+
+<div class="view" id="vGame">
+<header class="top" id="top">
+  <div class="gbar"><div class="wrap gin">
+    <button class="ghost" data-a="home" aria-label="Voltar ao menu inicial">☰ Menu</button>
+    <span class="glogo" aria-hidden="true">Eu <b>Duvido!</b></span>
+    <button class="rst" data-a="restart">↺ Recomeçar</button>
+    <button class="ghost" data-a="setup">Ajustes</button>
+  </div></div>
+  <div class="wrap"><div class="score" id="score"></div></div>
+</header>
+<style>
+.stage{background:radial-gradient(120% 70% at 50% -10%,#303030,#0c0c0c 62%);color:#fff;border-radius:28px;padding:18px 16px 22px;box-shadow:0 14px 0 -4px rgba(0,0,0,.28);scroll-margin-top:66px}
 .match{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-weight:600;color:#cfcfcf;text-align:center}
 .match select{background:#1f1f1f;color:#fff;border:2px solid #333;border-radius:12px;padding:8px 10px;min-height:44px;font-weight:700;max-width:44%}
 .match .vs{font-family:Anton,sans-serif;color:var(--y);font-size:20px;text-transform:uppercase}
@@ -97,7 +213,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .card.spin{transform:rotate(1deg) scale(.98)}
 .playing .card{margin:10px auto 12px;padding:10px 14px 12px}
 .playing .card h2{font-size:clamp(24px,5.5vw,38px);min-height:0;margin-top:6px}
-.playing .below,.playing .foot{display:none}
+.playing #vGame .below{display:none}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:8px;scrollbar-width:thin}
 .chip{flex:none;background:#1e1e1e;color:#ddd;border-radius:999px;min-height:40px;padding:6px 14px;font-size:14px;font-weight:600}
 .chip.on{background:var(--y);color:#111}
@@ -141,7 +257,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .res.bad h3{color:var(--red)}
 .res p{font-size:20px;margin:8px 0 4px}
 .hint{font-size:13px;color:#8a8a8a;text-align:center;margin-top:10px}
-.tv .wrap{max-width:1500px}
+.tv #vGame .wrap{max-width:1500px}
 .tv .stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0 3vmin;align-items:start;padding:3vmin}
 .tv .match{grid-column:1/-1;font-size:3vmin}
 .tv .match b{font-size:5vmin}
@@ -155,7 +271,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .tv .bidnow{font-size:6vmin}
 .tv .pc{font-size:3vmin;padding-left:2.4vmin}
 .tv .pc i{font-size:4vmin;min-width:6vmin;height:6vmin}
-.tv .below,.tv .foot{display:none}
+.tv #vGame .below{display:none}
 @media (max-width:700px){.tv .stage{grid-template-columns:1fr}}
 </style>
 <main class="wrap" id="main">
@@ -166,55 +282,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   </section>
   <p class="sr" aria-live="assertive" id="live"></p>
 </main>
-
-<style>
-.below{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px;padding-top:30px;padding-bottom:10px}
-.below h2{font-size:28px;text-transform:uppercase;margin-bottom:8px}
-.hist{list-style:none;margin:0;padding:0}
-.hist li{border-top:1px solid var(--line);padding:8px 0;font-size:15px}
-.hist .ok{color:var(--ok);font-weight:700}
-.hist .no{color:var(--no);font-weight:700}
-.rules{margin:0;padding-left:20px}
-.rules li{margin-bottom:6px}
-.empty{opacity:.7;font-size:15px}
-.faq details{border-top:1px solid var(--line);padding:10px 0}
-.faq summary{font-weight:700;cursor:pointer;min-height:28px}
-.faq p{margin:6px 0 0}
-.foot{padding:20px 0 40px;font-size:14px}
-.foot a{color:inherit;font-weight:700}
-</style>
-<section class="wrap below" aria-label="Rodadas e regras">
+<section class="wrap below" aria-label="Rodadas">
   <div>
     <h2>Rodadas</h2>
     <ul class="hist" id="hist"></ul>
   </div>
-  <div>
-    <h2>Como jogar</h2>
-    <ol class="rules">
-      <li>Formem duplas. Em cada dupla, um <b>aposta</b> e o outro <b>responde</b>; a cada rodada eles trocam.</li>
-      <li>Os apostadores sorteiam o tema e leem em segredo. Quem responde não pode olhar a tela.</li>
-      <li><b>Leilão:</b> os apostadores vão subindo o lance (“eu falo 6”, “eu falo 7”) até um gritar <b>“Duvido!”</b>.</li>
-      <li>O respondedor da dupla que deu o último lance descobre o tema e tem que falar aquela quantidade antes do tempo acabar. Alguém toca no +1 a cada acerto, ou digita o que foi dito para o jogo pegar repetição.</li>
-      <li>Cumpriu? Ponto da dupla. Travou ou o tempo acabou? Ponto de quem duvidou. Item duvidoso? <b>Contestar</b> para o tempo e quem está fora decide.</li>
-    </ol>
-  </div>
 </section>
-<section class="wrap below faq" aria-label="Perguntas frequentes">
-  <div>
-    <h2>Perguntas frequentes</h2>
-    <details><summary>O que é o jogo do duvido?</summary><p>É uma brincadeira de roda: sai um tema, como “capitais da Europa”, e os jogadores apostam quantos itens conseguem falar. Quando alguém acha que o outro não consegue, grita “Duvido!” e a pessoa tem que provar falando tudo dentro do tempo.</p></details>
-    <details><summary>Precisa baixar alguma coisa?</summary><p>Não. Funciona no navegador do celular, do computador ou da TV, e é grátis. Dá para adicionar à tela inicial e jogar até sem internet depois da primeira visita.</p></details>
-    <details><summary>Quantas pessoas podem jogar?</summary><p>De 2 a 12 jogadores ou times. O jeito mais divertido é dupla contra dupla, passando um celular só ou espelhando na TV.</p></details>
-    <details><summary>Dá para criar temas próprios?</summary><p>Sim. Em “Jogadores e regras”, escreva um tema por linha em “Temas da galera” e eles entram na roleta.</p></details>
-  </div>
-  <div>
-    <h2>Temas</h2>
-    <p id="tcount">Quase 400 temas em 14 categorias.</p>
-    <p><a href="temas.html" style="color:inherit;font-weight:700">Ver a lista completa de temas para o jogo do duvido</a></p>
-  </div>
-</section>
-<footer class="wrap foot">Eu Duvido! é um jogo de festa gratuito, inspirado nas brincadeiras de roda dos programas de auditório. Feito para jogar junto, no mesmo lugar.</footer>
-
+</div>
 <style>
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;align-items:flex-start;justify-content:center;z-index:20;overflow:auto;padding:20px 12px}
 .ov.show{display:flex}
@@ -227,13 +301,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .pl button{background:var(--chip);color:var(--ink);width:46px;padding:0;font-size:20px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{background:var(--chip);color:var(--ink);font-weight:600}
-.seg button.on{background:#111;color:var(--y)}
+.seg button.on{background:var(--solid);color:var(--onsolid)}
 .sheet textarea{width:100%;min-height:90px;border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:12px;padding:10px 12px}
 .note{font-size:13px;opacity:.75;margin:4px 0 0}
 .catc{display:flex;flex-wrap:wrap;gap:6px}
 .catc button{background:var(--chip);color:var(--ink);font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
 .catc button i{width:12px;height:12px;border-radius:50%;display:inline-block}
-.catc button.on{background:#111;color:#fff}
+.catc button.on{background:var(--solid);color:var(--onsolid)}
 .catc button span{opacity:.6;font-weight:500}
 .sbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
 .sbtns .go{background:var(--red);color:#fff;font-weight:700;flex:1 1 200px;min-height:54px;font-size:18px}
@@ -272,12 +346,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @keyframes st{0%{opacity:0;transform:rotate(-10deg) scale(3)}18%{opacity:1;transform:rotate(-10deg) scale(1)}78%{opacity:1;transform:rotate(-10deg) scale(1)}100%{opacity:0;transform:rotate(-10deg) scale(1.04)}}
 .cf{position:fixed;top:-16px;width:10px;height:16px;z-index:25;pointer-events:none;animation:fall 1.7s ease-in forwards}
 @keyframes fall{to{transform:translateY(108vh) rotate(720deg)}}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:14px;z-index:40;font-weight:600;max-width:92vw;display:none;text-align:center}
-#toast.show{display:block}
+.rsheet h2{font-size:40px;line-height:1.15;margin-bottom:6px}.rsheet .opt{display:block;width:100%;text-align:left;background:var(--chip);color:var(--ink);border-radius:18px;padding:14px 16px;margin-top:10px;border:3px solid transparent}.rsheet .opt b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:24px;text-transform:uppercase;line-height:1.1}.rsheet .opt span{display:block;font-size:15px;opacity:.8;margin-top:2px}.rsheet .opt.main{background:#111;color:#fff}.rsheet .opt.main b{color:var(--y)}.rsheet .cancel{width:100%;margin-top:14px}.qrow{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}.qrow button{flex:1 1 120px}
+#toast{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top));transform:translateX(-50%);pointer-events:none;align-items:center;gap:12px;background:#111;color:#fff;padding:12px 18px;border-radius:14px;z-index:40;font-weight:600;max-width:92vw;display:none;text-align:center}
+#toast.show{display:flex}#toast button{pointer-events:auto;background:var(--y);color:#111;font-weight:700;min-height:40px;padding:6px 14px;flex:none}
 @media(max-width:600px){.rank{font-size:13px}}
 </style>
 <div class="ov" id="ovIntro" role="dialog" aria-modal="true" aria-labelledby="introT"><div class="sheet intro" id="tuto"></div></div>
 <div class="ov" id="ovSetup" role="dialog" aria-modal="true" aria-labelledby="setT"><div class="sheet" id="setup"></div></div>
+<div class="ov" id="ovRestart" role="dialog" aria-modal="true" aria-labelledby="rsT"><div class="sheet rsheet" id="restart"></div></div>
 <div class="ov" id="ovChamp" role="dialog" aria-modal="true" aria-labelledby="champT"><div class="sheet champ" id="champ"></div></div>
 <div id="stamp" aria-hidden="true"><div>Duvido!</div></div>
 <div id="toast" role="status"></div>
@@ -295,7 +371,7 @@ const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/
 const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 let state,tmr=null,spinning=false,ac=null,wl=null,lastFocus=null,prevPhase='';
 
-function def(){return{v:2,players:[{id:1,name:'Dupla 1',m:['Pessoa 1','Pessoa 2'],s:0,k:0},{id:2,name:'Dupla 2',m:['Pessoa 3','Pessoa 4'],s:0,k:0}],nid:3,format:'duplas',mode:'leilao',timer:45,goal:5,cats:CATS.map(c=>c.k).concat('meus'),custom:'',used:[],filter:'all',sound:true,voice:false,tv:false,rn:0,r:null,hist:[],first:true}}
+function def(){return{v:2,players:[{id:1,name:'Dupla 1',m:['',''],s:0,k:0},{id:2,name:'Dupla 2',m:['',''],s:0,k:0}],nid:3,format:'duplas',mode:'leilao',timer:45,goal:5,cats:CATS.map(c=>c.k).concat('meus'),custom:'',used:[],filter:'all',sound:true,voice:false,tv:false,rn:0,r:null,hist:[],first:true,inGame:false}}
 function load(){try{const s=JSON.parse(localStorage.getItem(K)||'null');return s&&s.players?s:null}catch(e){return null}}
 function save(){try{localStorage.setItem(K,JSON.stringify(state))}catch(e){}}
 const cat=k=>k==='meus'?MEUS:CATS.find(c=>c.k===k)||MEUS;
@@ -328,13 +404,16 @@ const sfx={
 function speak(t){if(!state.voice||!state.sound)return;try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=1.05;s.speak(u)}catch(e){}}
 function say(t){$('live').textContent=t}
 function wake(on){try{if(on&&navigator.wakeLock&&!wl)navigator.wakeLock.request('screen').then(w=>{wl=w;w.addEventListener('release',()=>wl=null)}).catch(()=>{});if(!on&&wl){wl.release();wl=null}}catch(e){}}
-function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2800)}
+function toast(m,act){const t=$('toast');t.innerHTML=`<span>${esc(m)}</span>`+(act?'<button data-a="toastact">Desfazer</button>':'');toast.act=act||null;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>{t.classList.remove('show');toast.act=null},act?6000:2800)}
 function stamp(txt){if(reduce())return;const s=$('stamp');s.firstElementChild.textContent=txt;s.classList.remove('go');void s.offsetWidth;s.classList.add('go')}
 function confetti(){if(reduce())return;const cs=['#FFD60A','#FF3B30','#fff','#14A44D','#2F6BFF'];for(let i=0;i<46;i++){const e=document.createElement('span');e.className='cf';e.style.left=Math.random()*100+'vw';e.style.background=cs[i%cs.length];e.style.animationDelay=Math.random()*.4+'s';e.style.animationDuration=1.3+Math.random()*.9+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}}
 
 /* ---------- janelas ---------- */
-function openOv(id){lastFocus=document.activeElement;$(id).classList.add('show');for(const x of['top','main'])$(x).inert=true;document.querySelectorAll('.below,.foot').forEach(e=>e.inert=true);setTimeout(()=>$(id).querySelector('input,button')?.focus(),40)}
-function closeOv(id){$(id).classList.remove('show');if(!document.querySelector('.ov.show')){for(const x of['top','main'])$(x).inert=false;document.querySelectorAll('.below,.foot').forEach(e=>e.inert=false);lastFocus?.focus?.()}}
+function openOv(id){document.querySelectorAll('.ov.show').forEach(o=>{if(o.id!==id)dismissOv(o.id)});if(!document.querySelector('.ov.show'))lastFocus=document.activeElement;const st=HS();if(st.ov)history.replaceState({...st,ov:id},'',location.href);else history.pushState({...st,ov:id,d:(st.d||0)+1},'',location.href);$(id).classList.add('show');document.querySelectorAll('.view').forEach(e=>e.inert=true);setTimeout(()=>$(id).querySelector('input,button')?.focus(),40)}
+function closeOv(id){$(id).classList.remove('show');if(!document.querySelector('.ov.show')){document.querySelectorAll('.view').forEach(e=>e.inert=false);if(lastFocus&&lastFocus.isConnected&&lastFocus.offsetParent)lastFocus.focus()}}
+function dismissOv(id){if(!$(id).classList.contains('show'))return;closeOv(id);if(id==='ovSetup'){state.first=false;render()}if(id==='ovIntro'){state.first=false;save();if(view==='home')renderHome()}}
+function closeAll(){document.querySelectorAll('.ov.show').forEach(o=>dismissOv(o.id))}
+function closeUi(){closeAll();if(HS().ov)histGo(1,()=>{if(view==='jogo')checkChamp()});else if(view==='jogo')checkChamp()}
 
 /* ---------- rodadas ---------- */
 function newRound(){const P=state.players,a=P[state.rn%P.length],b=P[(state.rn+1)%P.length];state.r={ch:a.id,tg:b.id,theme:null,cat:null,max:0,phase:'draw',n:5,bid:0,bidder:null,turn:a.id,count:0,items:[],left:state.timer,running:false,contest:false,res:null,win:null}}
@@ -367,8 +446,8 @@ function spin(){
 }
 function showCard(t,k,max){const c=cat(k);$('cardCat').textContent=c.n;$('cardCat').style.background=c.c;$('cardT').textContent=t;$('cardMax').textContent=max?`Existem ${max} no total`:''}
 
-function duvido(){if(spinning)return;const r=state.r;if(r.phase!=='set')return;if(state.mode==='leilao'){if(!r.bid)return;r.tg=r.bidder;r.ch=r.turn;r.n=r.bid}r.bN=BET(pl(r.ch));r.aN=ANS(pl(r.tg));r.phase='play';r.count=0;r.items=[];r.left=state.timer;r.running=false;r.contest=false;r.arming=true;sfx.stamp();stamp('Duvido!');speak(isD()?`Eu duvido! ${r.aN}, o tema é ${r.theme}. Fala ${r.n}. Valendo!`:'Eu duvido! Valendo!');say(`${r.bN} duvidou. ${r.aN} tem que falar ${r.n}: ${r.theme}.`);render();setTimeout(()=>{state.r.arming=false;if(state.r.phase==='play'&&!state.r.running&&!state.r.contest&&!document.querySelector('.ov.show'))startTimer();else renderPanel()},reduce()?0:900)}
-function startTimer(){const r=state.r;if(r.phase!=='play')return;r.arming=false;r.running=true;r.contest=false;wake(true);if(state.timer){r.end=Date.now()+r.left*1000;clearInterval(tmr);tmr=setInterval(tick,200)}renderPanel()}
+function duvido(){if(spinning)return;const r=state.r;if(r.phase!=='set')return;if(state.mode==='leilao'){if(!r.bid)return;r.tg=r.bidder;r.ch=r.turn;r.n=r.bid}r.bN=BET(pl(r.ch));r.aN=ANS(pl(r.tg));r.phase='play';r.count=0;r.items=[];r.left=state.timer;r.running=false;r.contest=false;r.arming=true;sfx.stamp();stamp('Duvido!');speak(isD()?`Eu duvido! ${r.aN}, o tema é ${r.theme}. Fala ${r.n}. Valendo!`:'Eu duvido! Valendo!');say(`${r.bN} duvidou. ${r.aN} tem que falar ${r.n}: ${r.theme}.`);render();clearTimeout(armT);armT=setTimeout(()=>{state.r.arming=false;if(view==='jogo'&&state.r.phase==='play'&&!state.r.running&&!state.r.contest&&!document.querySelector('.ov.show'))startTimer();else renderPanel()},reduce()?0:900)}
+function startTimer(){const r=state.r;if(r.phase!=='play'||view!=='jogo')return;r.arming=false;r.running=true;r.contest=false;wake(true);if(state.timer){r.end=Date.now()+r.left*1000;clearInterval(tmr);tmr=setInterval(tick,200)}renderPanel()}
 function stopTimer(){clearInterval(tmr);tmr=null;const r=state.r;if(r&&r.running&&state.timer&&r.end)r.left=Math.max(0,(r.end-Date.now())/1000);if(r)r.running=false;save()}
 function tick(){const r=state.r;if(r.phase!=='play'||!r.running){clearInterval(tmr);tmr=null;return}const left=Math.max(0,(r.end-Date.now())/1000);const a=Math.ceil(r.left),b=Math.ceil(left);if(b!==a&&b<=5&&b>0)sfx.tick();r.left=left;paintClock();if(left<=0){stopTimer();finish(false,'o tempo acabou')}}
 function paintClock(){const r=state.r,c=$('clk'),b=$('tb');if(!c||!state.timer)return;c.textContent=Math.ceil(r.left)+'s';b.firstElementChild.style.width=(100*r.left/state.timer)+'%';b.classList.toggle('low',r.left<=5)}
@@ -382,37 +461,38 @@ function contest(){const r=state.r;if(r.phase!=='play')return;stopTimer();r.cont
 function decide(ok){const r=state.r;r.contest=false;if(!ok&&r.count>0){r.count--;r.items.length>r.count&&r.items.pop();sfx.minus();toast('Não valeu: menos um.')}if(r.left>0||!state.timer)startTimer();else renderPanel()}
 function finish(ok,why){const r=state.r;stopTimer();wake(false);const w=pl(ok?r.tg:r.ch);w.s++;r.phase='result';r.res=ok;r.win=w.id;r.why=why||'';
  [r.ch,r.tg].forEach(id=>{const t=pl(id);if(t)t.k=(t.k||0)+1});
- state.hist.unshift({t:r.theme,k:r.cat,ch:r.bN||BET(pl(r.ch)),tg:r.aN||ANS(pl(r.tg)),chT:TN(pl(r.ch)),tgT:TN(pl(r.tg)),n:r.n,c:r.count,ok,items:r.items.slice(0,40)});state.hist=state.hist.slice(0,60);
+ state.hist.unshift({chId:r.ch,tgId:r.tg,t:r.theme,k:r.cat,ch:r.bN||BET(pl(r.ch)),tg:r.aN||ANS(pl(r.tg)),chT:TN(pl(r.ch)),tgT:TN(pl(r.tg)),n:r.n,c:r.count,ok,items:r.items.slice(0,40)});state.hist=state.hist.slice(0,60);
  if(ok){sfx.good();confetti();speak('Falou tudo! Ponto pra '+TN(w))}else{sfx.bad();stamp('Travou!');speak('Travou! Ponto pra '+TN(w))}
  say((ok?'Falou tudo! ':'Travou! ')+'Ponto pra '+TN(w));
  render();
- if(state.goal&&w.s>=state.goal&&!state.champDone)setTimeout(()=>{if(state.r.phase==='result'&&state.r.win===w.id&&w.s>=state.goal&&!state.champDone)champ(w)},ok?900:1200);
+ if(state.goal&&w.s>=state.goal&&!state.champDone)setTimeout(checkChamp,ok?900:1200);
 }
-function undo(){const r=state.r;if(r.phase!=='result')return;closeOv('ovChamp');const w=pl(r.win);if(w&&w.s>0)w.s--;[r.ch,r.tg].forEach(id=>{const t=pl(id);if(t&&t.k>0)t.k--});if(!state.players.some(p=>state.goal&&p.s>=state.goal))state.champDone=false;state.hist.shift();r.phase='play';r.running=false;r.contest=false;if(state.timer&&r.left<=0)r.left=5;if(r.count>=r.n){r.count=r.n-1;r.items=r.items.slice(0,r.count)}render();toast('Ponto desfeito. A rodada voltou pausada.')}
-function next(){state.rn++;newRound();render();spin()}
+function undo(){const r=state.r;if(r.phase!=='result')return;if($('ovChamp').classList.contains('show'))closeUi();const w=pl(r.win);if(w&&w.s>0)w.s--;[r.ch,r.tg].forEach(id=>{const t=pl(id);if(t&&t.k>0)t.k--});if(!state.players.some(p=>state.goal&&p.s>=state.goal))state.champDone=false;state.hist.shift();r.phase='play';r.running=false;r.contest=false;if(state.timer&&r.left<=0)r.left=5;if(r.count>=r.n){r.count=r.n-1;r.items=r.items.slice(0,r.count)}render();toast('Ponto desfeito. A rodada voltou pausada.')}
+function next(){if(checkChamp())return;state.rn++;newRound();render();spin()}
 
 function stats(){
- const S={};state.players.forEach(p=>S[TN(p)]={pts:p.s,ok:0,doubt:0,fail:0,best:null});
- state.hist.forEach(h=>{const a=h.tgT||h.tg,b=h.chT||h.ch;if(h.ok&&S[a]){S[a].ok++;if(!S[a].best||h.n>S[a].best.n)S[a].best=h}if(!h.ok){S[b]&&S[b].doubt++;S[a]&&S[a].fail++}});
+ const S={},byName={};state.players.forEach(p=>{S[p.id]={name:TN(p),pts:p.s,ok:0,doubt:0,fail:0};byName[TN(p)]=p.id});
+ const idOf=(id,n)=>S[id]?id:byName[n];
+ state.hist.forEach(h=>{const a=idOf(h.tgId,h.tgT||h.tg),b=idOf(h.chId,h.chT||h.ch);if(h.ok){if(S[a])S[a].ok++}else{if(S[b])S[b].doubt++;if(S[a])S[a].fail++}});
  return S}
 function champ(w){
- const S=stats(),names=Object.keys(S).sort((a,b)=>S[b].pts-S[a].pts);
+ const S=stats(),ids=Object.keys(S).sort((a,b)=>S[b].pts-S[a].pts),names=ids;
  const best=state.hist.filter(h=>h.ok).sort((a,b)=>b.n-a.n)[0];
  const doubter=names.slice().sort((a,b)=>S[b].doubt-S[a].doubt)[0];
  const trav=names.slice().sort((a,b)=>S[b].fail-S[a].fail)[0];
  champ.text=`🏆 ${TN(w)} venceu no Eu Duvido! com ${w.s} pontos.`+(best?`\nMaior façanha: ${best.tg} falou ${best.n} em “${best.t}”.`:'')+`\nJoga também: ${SITE||location.href.split('#')[0]}`;
  $('champ').innerHTML=`<p style="margin:0;font-weight:700;letter-spacing:.04em">CAMPEÃO DA NOITE</p><h2 id="champT">${esc(TN(w))}</h2>
- <table class="rank"><thead><tr><th>Ranking</th><th>Pontos</th><th>Cumpriu</th><th>Duvidou certo</th><th>Travou</th></tr></thead><tbody>${names.map((n,i)=>`<tr><td>${i+1}. ${esc(n)}</td><td>${S[n].pts}</td><td>${S[n].ok}</td><td>${S[n].doubt}</td><td>${S[n].fail}</td></tr>`).join('')}</tbody></table>
- <ul class="awards">${best?`<li><b>Maior façanha:</b> ${esc(best.tg)} falou ${best.n} em “${esc(best.t)}”</li>`:''}${S[doubter]?.doubt?`<li><b>Duvidador mais certeiro:</b> ${esc(doubter)} (${S[doubter].doubt})</li>`:''}${S[trav]?.fail?`<li><b>Mais travadas:</b> ${esc(trav)} (${S[trav].fail})</li>`:''}</ul>
- <div class="sbtns"><button class="go" data-a="newgame">Nova partida</button><button class="ghost" style="background:#2a2a2a;color:#fff" data-a="share">Compartilhar resultado</button><button class="ghost" style="background:#2a2a2a;color:#fff" data-a="closechamp">Continuar jogando</button></div>`;
+ <table class="rank"><thead><tr><th>Ranking</th><th>Pontos</th><th>Cumpriu</th><th>Duvidou certo</th><th>Travou</th></tr></thead><tbody>${ids.map((n,i)=>`<tr><td>${i+1}. ${esc(S[n].name)}</td><td>${S[n].pts}</td><td>${S[n].ok}</td><td>${S[n].doubt}</td><td>${S[n].fail}</td></tr>`).join('')}</tbody></table>
+ <ul class="awards">${best?`<li><b>Maior façanha:</b> ${esc(best.tg)} falou ${best.n} em “${esc(best.t)}”</li>`:''}${S[doubter]?.doubt?`<li><b>Duvidador mais certeiro:</b> ${esc(S[doubter]?.name)} (${S[doubter].doubt})</li>`:''}${S[trav]?.fail?`<li><b>Mais travadas:</b> ${esc(S[trav]?.name)} (${S[trav].fail})</li>`:''}</ul>
+ <div class="sbtns"><button class="go" data-a="rematch">Revanche</button><button class="ghost" style="background:#2a2a2a;color:#fff" data-a="fresh">Nova partida do zero</button><button class="ghost" style="background:#2a2a2a;color:#fff" data-a="share">Compartilhar resultado</button><button class="ghost" style="background:#2a2a2a;color:#fff" data-a="closechamp">Continuar jogando</button></div>`;
  state.champDone=true;save();openOv('ovChamp');sfx.champ();confetti();speak(TN(w)+' é o campeão da noite!');say(TN(w)+' venceu a partida');
 }
 async function share(){const t=champ.text||'';try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);toast('Resultado copiado. É só colar no WhatsApp.')}catch(e){toast('Não deu para copiar neste navegador.')}}
-function tv(on){state.tv=on;document.body.classList.toggle('tv',on);$('bTv').setAttribute('aria-pressed',on);$('bTv').textContent=on?'Sair do modo TV':'Modo TV';try{if(on&&!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});if(!on&&document.fullscreenElement)document.exitFullscreen?.().catch(()=>{})}catch(e){}save()}
+function tv(on){state.tv=on;document.body.classList.toggle('tv',on);paintToggles();try{if(on&&!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});if(!on&&document.fullscreenElement)document.exitFullscreen?.().catch(()=>{})}catch(e){}save()}
 
 /* ---------- desenho ---------- */
-function render(){fixRound();const ph=state.r.phase;document.body.classList.toggle('playing',ph==='play'||ph==='set');renderScore();renderMatch();renderCard();renderPanel();renderHist();$('bSom').textContent='Som: '+(state.sound?'ligado':'desligado');$('bSom').setAttribute('aria-pressed',state.sound);
- if(ph!==prevPhase&&(ph==='set'||ph==='play')&&!state.tv){const s=$('stage').getBoundingClientRect();if(s.top<0||s.top>(innerWidth<900?24:innerHeight*.5))$('stage').scrollIntoView({behavior:reduce()?'auto':'smooth',block:'start'})}
+function render(){fixRound();const ph=state.r.phase;document.body.classList.toggle('playing',ph==='play'||ph==='set');renderScore();renderMatch();renderCard();renderPanel();renderHist();paintToggles();
+ if(view==='jogo'&&ph!==prevPhase&&(ph==='set'||ph==='play')&&!state.tv){const s=$('stage').getBoundingClientRect();if(s.top<0||s.top>(innerWidth<900?24:innerHeight*.5))$('stage').scrollIntoView({behavior:reduce()?'auto':'smooth',block:'start'})}
  prevPhase=ph;save()}
 function role(p){const r=state.r,pre=r.phase==='draw'||r.phase==='set',inR=p.id===r.ch||p.id===r.tg;
  if(isD()){if(pre)return `aposta: ${BET(p)} · responde: ${ANS(p)}`;if(p.id===r.tg)return 'responde: '+(r.aN||ANS(p));if(p.id===r.ch)return 'duvidou: '+(r.bN||BET(p));return ''}
@@ -474,7 +554,7 @@ function renderHist(){const H=state.hist;$('hist').innerHTML=H.length?H.slice(0,
 
 function renderSetup(){
  const s=state;
- $('setup').innerHTML=`<h2 id="setT">Jogadores e regras</h2><p class="note" style="margin:0">Dupla contra dupla é o mais divertido. Vale também jogador sozinho.</p>
+ $('setup').innerHTML=`<h2 id="setT">Ajustes</h2><div class="qrow"><button class="ghost bSom" data-a="som"></button><button class="ghost bTv" data-a="tv"></button><button class="ghost" data-a="tuto">Como jogar</button></div><p class="note" style="margin:0">Mudanças aqui valem para a partida atual, sem zerar o placar.</p>
  <h4>Formato</h4><div class="seg">${[['duplas','Duplas: um aposta, o outro responde'],['solo','Cada um por si']].map(([k,n])=>`<button class="${s.format===k?'on':''}" data-a="format" data-v="${k}" aria-pressed="${s.format===k}">${n}</button>`).join('')}</div>
  <p class="note">${isD()?'Em cada dupla, um vê o tema e aposta; o outro não vê nada e responde quando alguém gritar “Duvido!”. Na rodada seguinte os papéis trocam. Coloque primeiro quem aposta na rodada 1.':'Cada jogador ou time aposta e responde o próprio lance.'}</p>
  <h4>${isD()?'Duplas':'Quem está na roda'}</h4><div id="pls">${s.players.map((p,i)=>isD()?`<div class="pl"><span class="dn">${i+1}</span><input id="pa${p.id}" data-p="${p.id}" data-i="0" value="${esc(p.m?.[0]||'')}" placeholder="Aposta na rodada 1" aria-label="Integrante 1 da dupla ${i+1}" maxlength="18"><input id="pb${p.id}" data-p="${p.id}" data-i="1" value="${esc(p.m?.[1]||'')}" placeholder="Responde na rodada 1" aria-label="Integrante 2 da dupla ${i+1}" maxlength="18"><button data-a="rmp" data-p="${p.id}" aria-label="Tirar a dupla ${i+1}">×</button></div>`:`<div class="pl"><input id="pn${p.id}" data-p="${p.id}" value="${esc(p.name)}" aria-label="Nome do jogador ou time" maxlength="24"><button data-a="rmp" data-p="${p.id}" aria-label="Tirar ${esc(p.name)}">×</button></div>`).join('')}</div>
@@ -486,7 +566,7 @@ function renderSetup(){
  <h4>Categorias na roleta</h4><div class="catc">${CATS.concat(customList().length?[MEUS]:[]).map(c=>`<button class="${s.cats.includes(c.k)?'on':''}" data-a="cat" data-k="${c.k}" aria-pressed="${s.cats.includes(c.k)}"><i style="background:${c.c}"></i>${c.n} <span>${themesOf(c.k).length}</span></button>`).join('')}</div>
  <h4>Temas da galera</h4><textarea id="custom" placeholder="Um tema por linha. Ex.: Bairros da nossa cidade">${esc(s.custom)}</textarea><p class="note">Entram na roleta como “Meus temas”.</p>
  <h4>Narração</h4><div class="seg"><button class="${s.voice?'on':''}" data-a="voice" aria-pressed="${s.voice}">${s.voice?'Voz lê o tema: ligada':'Voz lê o tema: desligada'}</button></div>
- <div class="sbtns"><button class="go" data-a="closesetup">Bora jogar</button><button class="ghost" data-a="zero">Zerar placar</button><button class="ghost" data-a="reused">Liberar temas já usados (${s.used.length})</button></div>`;
+ <div class="sbtns"><button class="go" data-a="closesetup">Voltar pro jogo</button><button class="ghost" data-a="restart">↺ Recomeçar</button><button class="ghost" data-a="reused">Liberar temas já usados (${s.used.length})</button></div>`;
 }
 const TUTO=[
  {t:'Forme as duplas',a:`<div class="duo"><div class="t"><span class="ap">Ana · aposta</span><span class="rs">Beto · responde</span></div><b class="disp" style="color:var(--y);font-size:24px">X</b><div class="t"><span class="ap">Caio · aposta</span><span class="rs">Duda · responde</span></div></div>`,p:'Em cada dupla, um <b>aposta</b> e o outro <b>responde</b>. A cada rodada os dois trocam de papel.'},
@@ -496,10 +576,106 @@ const TUTO=[
 ];
 let tstep=0;
 function renderTuto(){const s=TUTO[tstep],last=tstep===TUTO.length-1;$('tuto').innerHTML=`<p class="tstep">COMO JOGAR · ${tstep+1} DE ${TUTO.length}</p><h2 id="introT">${s.t}</h2><div class="tart" aria-hidden="true">${s.a}</div><p class="tp">${s.p}</p><div class="dots">${TUTO.map((x,i)=>`<i class="${i===tstep?'on':''}"></i>`).join('')}</div>
- <div class="sbtns">${last?`<button class="go" data-a="quick">Jogar agora</button><button class="ghost" style="background:#2a2a2a;color:#fff" data-a="introsetup">Colocar os nomes</button>`:`<button class="go" data-a="tnext">Próximo</button><button class="ghost" style="background:#2a2a2a;color:#fff" data-a="${tstep?'tprev':'tskip'}">${tstep?'Voltar':'Pular tutorial'}</button>`}</div>`;$('tuto').querySelector('.go')?.focus()}
+ <div class="sbtns">${last?tutoEnd():`<button class="go" data-a="tnext">Próximo</button><button class="ghost" style="background:#2a2a2a;color:#fff" data-a="${tstep?'tprev':'tskip'}">${tstep?'Voltar':'Pular tutorial'}</button>`}</div>`;$('tuto').querySelector('.go')?.focus()}
 function openTuto(){tstep=0;renderTuto();openOv('ovIntro')}
 function openSetup(){if(state.r.phase==='play'&&state.r.running){stopTimer();renderPanel();toast('Rodada pausada enquanto os ajustes estão abertos.')}renderSetup();openOv('ovSetup')}
-function closeSetup(){closeOv('ovSetup');state.first=false;render()}
+function closeSetup(){closeUi()}
+
+/* ---------- telas: menu, nova partida, jogo ---------- */
+/* Histórico: cada entrada guarda {v:tela,d:profundidade,from:tela anterior,ov:janela aberta}. A base do site é {v:'home',d:0}. */
+let view='home',draft=null,cyc=null,armT=null,navLock=false,navT=null,popCb=null;
+const HS=()=>history.state||{v:'home',d:0};
+const BASE=()=>location.pathname+location.search;
+function lock(){navLock=true;clearTimeout(navT);navT=setTimeout(()=>navLock=false,900)}
+function histGo(n,cb){if(n<=0){cb&&cb();return}lock();popCb=cb||null;history.go(-n)}
+function paintToggles(){document.querySelectorAll('.bSom').forEach(b=>{b.textContent='Som: '+(state.sound?'ligado':'desligado');b.setAttribute('aria-pressed',state.sound)});document.querySelectorAll('.bTv').forEach(b=>{b.textContent=state.tv?'Sair do modo TV':'Modo TV';b.setAttribute('aria-pressed',!!state.tv)})}
+function go(v){
+ if(navLock)return;const st=HS();
+ if(v==='home'){closeAll();if(st.d>0)histGo(st.d);else{history.replaceState({v:'home',d:0},'',BASE());setView('home')}return}
+ if(v==='jogo'&&!state.inGame)return;
+ closeAll();const ent={v,from:view};
+ if(st.ov)history.replaceState({...ent,d:st.d},'','#'+v);else if(st.v!==v)history.pushState({...ent,d:st.d+1},'','#'+v);
+ setView(v)}
+function onPop(){
+ navLock=false;clearTimeout(navT);
+ if(popCb){const cb=popCb;popCb=null;cb();return}
+ const st=HS();
+ if(st.ov){history.replaceState({v:st.v,d:st.d,from:st.from},'',location.href)}
+ const open=[...document.querySelectorAll('.ov.show')];
+ open.forEach(o=>dismissOv(o.id));
+ setView(st.v||'home')}
+function setView(v){
+ if(v==='jogo'&&!state.inGame)v='home';
+ clearTimeout(armT);if(state.r&&state.r.arming){state.r.arming=false}
+ if(view==='jogo'&&v!=='jogo'&&state.r&&state.r.running){stopTimer();renderPanel()}
+ if(v!=='jogo')wake(false);
+ closeAll();const was=view;view=v;document.body.dataset.view=v;
+ if(was!==v){$('toast').classList.remove('show');document.querySelectorAll('.cf').forEach(e=>e.remove());$('stamp').classList.remove('go')}
+ if(v==='home'){renderHome();startCycle()}else stopCycle();
+ if(v==='nova'){if(!draft)draft=mkDraft();renderPrep()}
+ if(v==='jogo'){render();setTimeout(checkChamp,300)}
+ if(was!==v){scrollTo(0,0);if(v==='nova')$('prepT')?.focus({preventScroll:true})}}
+function renderHome(){
+ const P=state.players,ing=!!state.inGame;let h;document.body.classList.toggle('ing',ing);
+ if(ing){
+  const mx=Math.max(...P.map(p=>p.s)),L=p=>`<span class="${p.s&&p.s===mx?'ld':''}">${esc(TN(p))}<i>${p.s}</i></span>`;
+  const sc=P.length===2?L(P[0])+'<span style="opacity:.5">x</span>'+L(P[1]):P.slice().sort((a,b)=>b.s-a.s).slice(0,4).map(L).join('')+(P.length>4?`<span style="opacity:.6">+${P.length-4}</span>`:'');
+  const n=state.hist.length;
+  h=`<div class="resume"><small>PARTIDA EM ANDAMENTO · ${n?n+(n>1?' rodadas jogadas':' rodada jogada'):'nenhuma rodada ainda'}${state.goal?' · vence com '+state.goal:''}</small><div class="rsc">${sc}</div></div><button class="big red" data-a="resume">Continuar partida</button><button class="big blk" data-a="fresh">Nova partida do zero</button><button class="big wh" data-a="tuto" style="min-height:56px;font-size:22px">Como jogar</button>`}
+ else h=`<button class="big red" data-a="fresh">Nova partida</button><button class="big wh" data-a="tuto">Como jogar${state.first?'<span class="badge">Primeira vez? Começa por aqui</span>':''}</button>`;
+ $('hgo').innerHTML=h;paintToggles()}
+function cardTick(){const c=CATS[Math.floor(Math.random()*CATS.length)];if(!c||!c.t.length)return;const x=c.t[Math.floor(Math.random()*c.t.length)],el=$('hcard');
+ const n=x.max?Math.max(2,Math.round(x.max*(.4+Math.random()*.4))):4+Math.floor(Math.random()*8);
+ const put=()=>{$('hcCat').textContent=c.n;$('hcCat').style.background=c.c;$('hcT').textContent=x.t;$('hsay').textContent=`“Eu duvido que você fale ${n}!”`;el.classList.remove('flip')};
+ if(reduce()){put();return}el.classList.add('flip');setTimeout(put,220)}
+function startCycle(){stopCycle();cardTick();if(!reduce())cyc=setInterval(cardTick,2800)}
+function stopCycle(){clearInterval(cyc);cyc=null}
+function checkChamp(){if(view!=='jogo'||!state.goal||state.champDone||document.querySelector('.ov.show'))return false;const w=state.players.slice().sort((a,b)=>b.s-a.s)[0];if(w&&w.s>=state.goal){champ(w);return true}return false}
+
+function mkDraft(){const s=state;return{format:s.format,mode:s.mode,timer:s.timer,goal:s.goal,players:s.players.slice(0,s.format==='duplas'?6:12).map(p=>({name:/^(Dupla|Time|Jogador) \d+$/.test(p.name||'')?'':(p.name||''),m:[0,1].map(j=>{const x=String((p.m||[])[j]||'');return /^(Pessoa|Jogador) \d+$/.test(x)?'':x})}))}}
+function openPrep(){if(navLock)return;draft=mkDraft();go('nova')}
+function renderPrep(){
+ const d=draft,D=d.format==='duplas';
+ const seg=(a,cur,opts)=>`<div class="seg" role="group">${opts.map(([v,n])=>`<button class="${cur===v?'on':''}" data-a="${a}" data-v="${v}" aria-pressed="${cur===v}">${n}</button>`).join('')}</div>`;
+ const rm=i=>d.players.length>2?`<button data-a="drm" data-i="${i}" aria-label="Tirar ${D?'a dupla':'o jogador'} ${i+1}">Tirar</button>`:'';
+ const rows=d.players.map((p,i)=>D
+  ?`<div class="duorow"><div class="dh"><span>Dupla ${i+1}</span>${rm(i)}</div><label><span class="a">Aposta primeiro · vê o tema</span><input data-dp="${i}" data-i="0" value="${esc(p.m[0])}" placeholder="Nome" maxlength="18" autocomplete="off" enterkeyhint="next"></label><label><span>Responde primeiro · não vê o tema</span><input data-dp="${i}" data-i="1" value="${esc(p.m[1])}" placeholder="Nome" maxlength="18" autocomplete="off" enterkeyhint="next"></label></div>`
+  :`<div class="duorow"><div class="dh"><span>Jogador ${i+1}</span>${rm(i)}</div><label><span>Nome</span><input data-dp="${i}" value="${esc(p.name)}" placeholder="Nome ou time" maxlength="24" autocomplete="off" enterkeyhint="next"></label></div>`).join('');
+ $('prep').innerHTML=`<div class="phead"><button class="ghost" data-a="back">← Voltar</button><p>NOVA PARTIDA</p></div>
+ <h2 id="prepT" tabindex="-1">Monte o jogo</h2>
+ <p class="lead">${state.inGame?'Placar zerado e rodadas novas. A partida atual só é apagada quando você tocar em Começar.':'Coloque os nomes e escolha as regras. Leva 30 segundos.'}</p>
+ <div class="pcard"><h4><span class="num">1</span>${D?'Quem joga com quem':'Quem está na roda'}</h4>${rows}<div class="prow"><button class="ghost" data-a="dadd">+ ${D?'Dupla':'Jogador'}</button><button class="ghost" data-a="dclear">Limpar nomes</button></div>${D?'<p class="note">Os papéis trocam sozinhos a cada rodada.</p>':''}</div>
+ <div class="pcard"><h4><span class="num">2</span>Regras</h4>
+  <h5>Formato</h5>${seg('dformat',d.format,[['duplas','Duplas'],['solo','Cada um por si']])}
+  <h5>Modo</h5>${seg('dmode',d.mode,[['leilao','Leilão (recomendado)'],['direto','Duvido direto']])}
+  <h5>Tempo pra responder</h5>${seg('dtimer',d.timer,[[30,'30 s'],[45,'45 s'],[60,'60 s'],[90,'90 s'],[0,'Sem tempo']])}
+  <h5>Pontos pra vencer</h5>${seg('dgoal',d.goal,[[3,'3'],[5,'5'],[7,'7'],[10,'10'],[0,'Sem limite']])}
+ </div>
+ <div class="pstart"><button class="big red" data-a="startgame">Começar partida</button></div>`}
+function startGame(){
+ if(navLock||view!=='nova')return;
+ const d=draft||mkDraft(),D=d.format==='duplas';clearInterval(tmr);tmr=null;clearTimeout(armT);
+ Object.assign(state,{format:d.format,mode:d.mode,timer:d.timer,goal:d.goal,hist:[],rn:0,champDone:false,inGame:true,first:false,filter:'all',r:null});
+ state.players=d.players.slice(0,D?6:12).map((p,i)=>({id:i+1,name:D?'Dupla '+(i+1):(String(p.name).trim()||'Jogador '+(i+1)),m:D?p.m.map((x,j)=>String(x).trim()||'Jogador '+(i*2+j+1)):['',''],s:0,k:0}));
+ state.nid=state.players.length+1;newRound();save();
+ const st=HS(),msg=()=>toast('Valendo! Os apostadores sorteiam o primeiro tema.');
+ if(st.from==='jogo'&&st.d>1)histGo(1,()=>{draft=null;setView('jogo');msg()});
+ else{draft=null;history.replaceState({v:'jogo',d:Math.max(1,st.d),from:'home'},'','#jogo');setView('jogo');msg()}}
+function rematch(){
+ const snap=JSON.stringify(state);clearInterval(tmr);tmr=null;clearTimeout(armT);
+ state.players.forEach(p=>{p.s=0;p.k=0});Object.assign(state,{hist:[],rn:0,champDone:false,inGame:true});newRound();
+ if(view!=='jogo'){go('jogo')}else{closeUi();render()}
+ toast('Revanche! Mesmas duplas, placar 0 x 0.',()=>{const s=JSON.parse(snap);if(s.r)s.r.running=false;state=s;save();render();toast('Placar de volta.')})}
+function openRestart(){$('stamp').classList.remove('go');const r=state.r;if(r&&r.phase==='play'&&r.running){stopTimer();renderPanel()}
+ $('restart').innerHTML=`<h2 id="rsT">Recomeçar?</h2><p class="note" style="margin:0 0 4px">Agora: ${state.players.map(p=>`${esc(TN(p))} <b>${p.s}</b>`).join(' · ')}</p>
+ <button class="opt" data-a="rematch"><b>Revanche</b><span>Mesmas duplas e regras. Placar volta pra 0.</span></button>
+ <button class="opt" data-a="fresh"><b>Nova partida do zero</b><span>Trocar nomes, duplas e regras.</span></button>
+ <button class="opt" data-a="home"><b>Voltar ao menu</b><span>A partida fica salva pra continuar depois.</span></button>
+ <button class="ghost cancel" data-a="closerestart">Cancelar, voltar pro jogo</button>`;openOv('ovRestart');setTimeout(()=>$('restart').querySelector('.cancel')?.focus(),60)}
+function tutoEnd(){const g='style="background:#2a2a2a;color:#fff"';
+ if(view==='jogo')return`<button class="go" data-a="tclose">Voltar pro jogo</button>`;
+ if(state.inGame)return`<button class="go" data-a="resume">Continuar partida</button><button class="ghost" ${g} data-a="tclose">Fechar</button>`;
+ return`<button class="go" data-a="fresh">Montar as duplas</button><button class="ghost" ${g} data-a="tclose">Voltar ao menu</button>`}
 
 /* ---------- eventos ---------- */
 document.addEventListener('click',e=>{
@@ -520,57 +696,76 @@ document.addEventListener('click',e=>{
  else if(a==='fail')finish(false,'travou');
  else if(a==='next')next();
  else if(a==='undo')undo();
- else if(a==='som'){state.sound=!state.sound;render()}
+ else if(a==='som'){state.sound=!state.sound;paintToggles();save()}
  else if(a==='tv')tv(!state.tv);
  else if(a==='setup')openSetup();
  else if(a==='closesetup')closeSetup();
  else if(a==='tuto')openTuto();
  else if(a==='tnext'){tstep=Math.min(TUTO.length-1,tstep+1);renderTuto()}
  else if(a==='tprev'){tstep=Math.max(0,tstep-1);renderTuto()}
- else if(a==='tskip'){state.first=false;closeOv('ovIntro');render()}
- else if(a==='quick'){state.first=false;closeOv('ovIntro');render();spin()}
- else if(a==='introsetup'){closeOv('ovIntro');openSetup()}
- else if(a==='addp'){if(state.players.length>=12){toast('Máximo de 12 na roda.');return}state.players.push({id:state.nid,name:(isD()?'Dupla ':'Time ')+(state.players.length+1),m:['',''],s:0,k:0});state.nid++;renderSetup();const ins=$('pls').querySelectorAll('input');ins[ins.length-1].focus();ins[ins.length-1].select();save()}
+ else if(a==='tskip'||a==='tclose')closeUi();
+ else if(a==='home')go('home');
+ else if(a==='resume')go('jogo');
+ else if(a==='fresh'){state.first=false;openPrep()}
+ else if(a==='toastact'){const f=toast.act;$('toast').classList.remove('show');toast.act=null;f&&f()}
+ else if(a==='restart')openRestart();
+ else if(a==='closerestart')closeUi();
+ else if(a==='rematch')rematch();
+ else if(a==='startgame')startGame();
+ else if(a==='back'){if(navLock)return;if(HS().d>0)histGo(1);else go('home')}
+ else if(a==='dformat'){draft.format=b.dataset.v;if(draft.format==='duplas'&&draft.players.length>6){draft.players=draft.players.slice(0,6);toast('Duplas vão até 6. Fiquei com as 6 primeiras.')}renderPrep()}
+ else if(a==='dmode'){draft.mode=b.dataset.v;renderPrep()}
+ else if(a==='dtimer'){draft.timer=+b.dataset.v;renderPrep()}
+ else if(a==='dgoal'){draft.goal=+b.dataset.v;renderPrep()}
+ else if(a==='dadd'){if(draft.players.length>=(draft.format==='duplas'?6:12)){toast('Chegou no máximo.');return}draft.players.push({name:'',m:['','']});renderPrep();const ins=$('prep').querySelectorAll('.duorow input');ins[ins.length-(draft.format==='duplas'?2:1)]?.focus()}
+ else if(a==='drm'){if(draft.players.length<=2){toast('Precisa de pelo menos 2.');return}draft.players.splice(+b.dataset.i,1);renderPrep()}
+ else if(a==='dclear'){draft.players.forEach(p=>{p.name='';p.m=['','']});renderPrep();$('prep').querySelector('.duorow input')?.focus()}
+ else if(a==='addp'){if(state.players.length>=12){toast('Máximo de 12 na roda.');return}const nmax=Math.max(state.players.length,...state.players.map(p=>+(((p.name||'').match(/(\d+)$/)||[0,0])[1])));state.players.push({id:state.nid,name:(isD()?'Dupla ':'Time ')+(nmax+1),m:['',''],s:0,k:0});state.nid++;renderSetup();const ins=$('pls').querySelectorAll('input');ins[ins.length-1].focus();ins[ins.length-1].select();save()}
  else if(a==='rmp'){if(state.players.length<=2){toast('Precisa de pelo menos 2.');return}state.players=state.players.filter(p=>p.id!==+b.dataset.p);fixRound();renderSetup();render()}
  else if(a==='format'){state.format=b.dataset.v;renderSetup();render()}
  else if(a==='mode'){state.mode=b.dataset.v;if(r.phase==='set'){r.bid=0;r.bidder=null;r.turn=r.ch}renderSetup();save()}
- else if(a==='timer'){stopTimer();state.timer=+b.dataset.v;if(r.phase!=='play'||r.left>state.timer)r.left=state.timer;renderSetup();save()}
- else if(a==='goal'){state.goal=+b.dataset.v;state.champDone=state.goal?state.players.some(p=>p.s>=state.goal):false;renderSetup();save()}
+ else if(a==='timer'){stopTimer();state.timer=+b.dataset.v;if(r.phase!=='play'||!(r.left>0)||r.left>state.timer)r.left=state.timer;renderSetup();save()}
+ else if(a==='goal'){state.goal=+b.dataset.v;state.champDone=false;renderSetup();save()}
  else if(a==='cat'){const k=b.dataset.k;state.cats=state.cats.includes(k)?state.cats.filter(x=>x!==k):state.cats.concat(k);if(state.filter!=='all'&&!state.cats.includes(state.filter))state.filter='all';renderSetup();save()}
  else if(a==='voice'){state.voice=!state.voice;renderSetup();save();speak('Narração ligada')}
- else if(a==='zero'){state.champDone=false;state.players.forEach(p=>p.s=0);state.hist=[];state.rn=0;stopTimer();newRound();renderSetup();render();toast('Placar zerado.')}
  else if(a==='reused'){state.used=[];renderSetup();save();toast('Todos os temas voltaram pra roleta.')}
- else if(a==='newgame'){closeOv('ovChamp');state.champDone=false;state.players.forEach(p=>p.s=0);state.hist=[];state.rn=0;newRound();render()}
- else if(a==='closechamp')closeOv('ovChamp');
+ else if(a==='closechamp')closeUi();
  else if(a==='share')share();
 });
 document.addEventListener('change',e=>{const t=e.target,r=state.r;
  if(t.id==='sCh'||t.id==='sTg'){const v=+t.value;if(t.id==='sCh'){if(v===r.tg)r.tg=r.ch;r.ch=v}else{if(v===r.ch)r.ch=r.tg;r.tg=v}r.turn=r.ch;r.bid=0;r.bidder=null;render()}});
 document.addEventListener('input',e=>{const t=e.target;
- if(t.dataset.p){const p=pl(+t.dataset.p);if(p){if(t.dataset.i!=null){p.m=p.m||['',''];p.m[+t.dataset.i]=t.value}else p.name=t.value.trim()||'Sem nome';renderScore();renderMatch();save()}}
+ if(t.dataset.dp!=null){const p=draft.players[+t.dataset.dp];if(p){if(t.dataset.i!=null)p.m[+t.dataset.i]=t.value;else p.name=t.value}}
+ else if(t.dataset.p){const p=pl(+t.dataset.p);if(p){if(t.dataset.i!=null){p.m=p.m||['',''];p.m[+t.dataset.i]=t.value}else p.name=t.value.trim()||'Sem nome';renderScore();renderMatch();save()}}
  else if(t.id==='custom'){state.custom=t.value;save()}});
 $('ovSetup').addEventListener('click',e=>{if(e.target.id==='ovSetup')closeSetup()});
+$('ovRestart').addEventListener('click',e=>{if(e.target.id==='ovRestart')closeUi()});
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'){if($('ovSetup').classList.contains('show'))closeSetup();else if($('ovChamp').classList.contains('show'))closeOv('ovChamp');else if($('ovIntro').classList.contains('show')){state.first=false;closeOv('ovIntro');render()}return}
+ if(e.key==='Escape'){if(document.querySelector('.ov.show'))closeUi();return}
  if($('ovIntro').classList.contains('show')&&/Arrow(Right|Left)/.test(e.key)){tstep=Math.max(0,Math.min(TUTO.length-1,tstep+(e.key==='ArrowRight'?1:-1)));renderTuto();return}
  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||document.querySelector('.ov.show'))return;
  if(e.target.tagName==='BUTTON'&&(e.target.closest('#panel')||e.key==='Enter'))return;
- if(state.r.phase==='play'&&(e.key===' '||e.key==='Enter')){e.preventDefault();actx();bump(1)}
+ if(view==='jogo'&&state.r.phase==='play'&&(e.key===' '||e.key==='Enter')){e.preventDefault();actx();bump(1)}
 });
 addEventListener('pagehide',()=>{stopTimer();save()});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&state.tv)tv(false)});
 
 /* ---------- início ---------- */
 function start(d){
- state=(d&&d.players)?d:(load()||def());
+ state=(d&&d.players)?d:(load()||def());const old=state.v||1;
  const D=def();for(const k in D)if(!(k in state))state[k]=D[k];state.players.forEach(p=>{if(!p.m)p.m=['',''];if(p.k==null)p.k=0});
- state.cats=state.cats.map(k=>k==='masc'?'carro':k);if(!state.cats.includes('nost')&&(state.v||1)<2)state.cats.push('nost');state.v=2;
+ state.cats=state.cats.map(k=>k==='masc'?'carro':k);if(!state.cats.includes('nost')&&old<2)state.cats.push('nost');
  if(state.r&&state.r.phase==='play'){state.r.running=false;state.r.contest=false;state.r.arming=false}
  window.claude?.hot?.snapshot?.(()=>{const r=state.r;if(r&&r.running&&state.timer&&r.end)r.left=Math.max(0,(r.end-Date.now())/1000);return state});
  $('tcount').textContent=`São ${total} temas em ${CATS.length} categorias: ${CATS.map(c=>c.n.toLowerCase()).join(', ')}.`;
- if(state.tv){document.body.classList.add('tv');$('bTv').textContent='Sair do modo TV';$('bTv').setAttribute('aria-pressed','true')}
- render();
- if(state.first)openTuto();
+ if(state.tv)document.body.classList.add('tv');paintToggles();
+ if(old<3){const legacy=state.players.every(p=>(p.m||[]).every(x=>!x||/^Pessoa \d+$/.test(x)));if(legacy)state.players.forEach(p=>{p.m=(p.m||['','']).map(x=>/^Pessoa \d+$/.test(x)?'':x)});state.inGame=state.hist.length>0||state.players.some(p=>p.s>0);state.v=3}
+ $('hmetaN').textContent=total;
+ const h=location.hash,want=h==='#nova'?'nova':(h==='#jogo'&&state.inGame?'jogo':'home');
+ history.replaceState({v:'home',d:0},'',BASE());if(want!=='home')history.pushState({v:want,d:1,from:'home'},'','#'+want);
+ render();setView(want);
+ addEventListener('popstate',onPop);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCycle();else if(view==='home')startCycle()});
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
