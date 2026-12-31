@@ -69,6 +69,8 @@ h3{font-size:18px;margin:10px 0 0}
 .pl li{background:var(--vf);display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:12px;font-weight:700;padding-right:14px}
 .pl li .d{font-size:42px}.pl .um{background:var(--cal);color:var(--n)}
 .pl small{display:block;font-weight:400;font-size:15px}
+  .papel .lg{font-size:clamp(34px,11vw,76px)}
+@media(max-height:700px){.pg{gap:9px}.papel{min-height:0;gap:6px;padding:10px 14px}.papel .d{font-size:15vw}.papel .lg{font-size:10.5vw}.dois button{min-height:76px}}
 /* testa: tela cheia, deitada */
 #tst{position:fixed;inset:0;z-index:9;background:var(--cal);color:var(--n);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
 #tin{position:absolute;left:50%;top:50%;translate:-50% -50%;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;text-align:center;padding:14px max(28px,env(safe-area-inset-top),env(safe-area-inset-left),env(safe-area-inset-bottom)) 16px}
@@ -100,7 +102,7 @@ const TEMPO=45,VOLTAS=3,LET='ABCDEFGHJKLMNPRSTUVXZ';
 const rid=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>LET[x%LET.length]).join('');
 const ID=get('id')||(()=>{const x=rid(10);put('id',x);return x})();
 const PER={quem:'Quem sou eu?',que:'O que sou eu?',onde:'Onde estou?'};
-const PAD=['cantores','tv','futebol','games','gospel','biblia','desenhos','herois','dia','brasil'];
+const PAD=['cantores','tv','futebol','games','gospel','biblia','desenhos','herois','cenaesporte','cenahist','cenatela','cenatv','cenameme','cenabiblia','situacao','brasil'];
 let nome=get('nome',''),tela='ini',erro='',codigo='',S=null,rede=null,fila=[],visto={},fimEm=0,entrou=0,vendoQR=0,solo=null,mudo=Date.now();
 
 /* ---------- cartas ---------- */
@@ -176,7 +178,7 @@ async function conecta(c){
 const oi=()=>rede?.send('p',{id:ID});
 setInterval(()=>{if(!rede)return;oi();if(!rede.vivo)mudo=Date.now();if(dono()){S.left=Math.max(0,fimEm-Date.now());rede.send('s',S,1)}desenha()},3500);
 async function criar(){
-  let g=get('temas',PAD).filter(k=>k=='minhas'||TEMAS.some(t=>t.k==k));if(!g.length)g=PAD;
+  let g=get('temas2',PAD).filter(k=>k=='minhas'||TEMAS.some(t=>t.k==k));if(!g.length)g=PAD;
   S={e:1,q:1,host:ID,ph:'lobby',p:[{id:ID,n:nome,s:0,t:0,c:null,g:[]}],cfg:{t:g,c:minhas()},used:get('usadas',[]),ack:[],tn:0,vez:null,left:0};
   tela='sala';const c=rid(5);history.replaceState(null,'','#'+c);desenha();await conecta(c);publica()}
 async function entrar(c){S=null;tela='sala';history.replaceState(null,'','#'+c);desenha();await conecta(c);desenha()}
@@ -195,13 +197,13 @@ const lista=(x=1)=>`<ul class="gente">${S.p.map((p,i)=>`<li class="${on(p.id)?''
 const topo=t=>`<div class="linha"><b>${t}</b><button class="lk" data-a="sair">Sair</button></div>`;
 const link=()=>location.origin+location.pathname+'#'+codigo;
 const soma=l=>TEMAS.filter(t=>l.includes(t.k)).reduce((a,t)=>a+t.t.length,0)+(l.includes('minhas')?minhas().length:0);
-const temas=l=>{const b=m=>TEMAS.filter(t=>m=='quem'?t.m!='onde':t.m=='onde').map(t=>`<button data-a="tema" data-v="${t.k}" aria-pressed="${l.includes(t.k)}">${t.n}</button>`).join('');
-  return`<div class="at"><button data-a="kit" data-v="mix">Mistura boa</button><button data-a="kit" data-v="cre">Mundo evangélico</button><button data-a="kit" data-v="onde">Só lugares</button><button data-a="kit" data-v="tudo">Tudo</button></div>
-  <h3>Quem sou eu?</h3><div class="tem">${b('quem')}<button data-a="minhas" aria-pressed="${l.includes('minhas')}">Tema de vocês${minhas().length?` (${minhas().length})`:': escrever'}</button></div><h3>Onde estou?</h3><div class="tem">${b('onde')}</div>`};
+const temas=l=>{const b=m=>TEMAS.filter(t=>m=='quem'?t.m!='onde':t.m=='onde'&&!!t.c==(m=='cena')).map(t=>`<button data-a="tema" data-v="${t.k}" aria-pressed="${l.includes(t.k)}">${t.n}</button>`).join('');
+  return`<div class="at"><button data-a="kit" data-v="mix">Mistura boa</button><button data-a="kit" data-v="cre">Mundo evangélico</button><button data-a="kit" data-v="onde">Só Onde estou</button><button data-a="kit" data-v="tudo">Tudo</button></div>
+  <h3>Quem sou eu?</h3><div class="tem">${b('quem')}<button data-a="minhas" aria-pressed="${l.includes('minhas')}">Tema de vocês${minhas().length?` (${minhas().length})`:': escrever'}</button></div><h3>Onde estou? Cenas e momentos</h3><div class="tem">${b('cena')}</div><h3>Onde estou? Lugares</h3><div class="tem">${b('onde')}</div>`};
 const TL={
 ini:()=>{const s=get('sala'),v=s&&Date.now()-s.em<144e5&&s.c;return`<section class="pg cv">${mural()}<h1>Quem sou eu?</h1><p class="sub">Todo mundo sabe, menos você. Cada um no seu celular.</p>${erro?`<p class="av" role="alert">${esc(erro)}</p>`:''}
   <div class="fim">${v?`<button class="go" data-a="voltar">Voltar para a sala ${esc(v)}</button><button class="sec" data-a="criar">Criar outra sala</button>`:`<button class="go" data-a="criar">Criar sala</button>`}<button class="sec" data-a="codigo">Entrar com código</button><div class="linha"><button class="lk" data-a="solo">Um celular só</button><button class="lk" data-a="como">Como joga</button></div></div></section>`},
-como:()=>`<section class="pg"><h2 style="font-size:72px">Como joga</h2>${[['Entre na sala','Um cria e manda o link. Cada um entra com o próprio celular.'],['Celular na testa','Na sua vez, a tela mostra quem você é ou onde você está. Só os outros veem.'],['Pergunte','“Sou homem?” “Sou famoso?” A turma responde sim ou não. São 45 segundos.'],['Acertou?','Os outros marcam no celular deles. Não acertou? O papel continua com você na próxima volta.']].map(([a,b],i)=>`<div style="display:flex;gap:14px;align-items:center">${cracha(String(i+1),i)}<p><b>${a}</b><br>${b}</p></div>`).join('')}<p>São 3 voltas. Quem acertar mais papéis ganha.</p><div class="fim"><button class="go" data-a="ini">Entendi</button></div></section>`,
+como:()=>`<section class="pg"><h2 style="font-size:72px">Como joga</h2>${[['Entre na sala','Um cria e manda o link. Cada um entra com o próprio celular.'],['Celular na testa','Na sua vez, a tela mostra quem você é ou em que cena você está, como o primeiro voo do 14-Bis. Só os outros veem.'],['Pergunte','“Sou homem?” “Sou famoso?” A turma responde sim ou não. São 45 segundos.'],['Acertou?','Os outros marcam no celular deles. Não acertou? O papel continua com você na próxima volta.']].map(([a,b],i)=>`<div style="display:flex;gap:14px;align-items:center">${cracha(String(i+1),i)}<p><b>${a}</b><br>${b}</p></div>`).join('')}<p>São 3 voltas. Quem acertar mais papéis ganha.</p><div class="fim"><button class="go" data-a="ini">Entendi</button></div></section>`,
 nome:()=>`<section class="pg"><button class="lk" data-a="ini" style="align-self:flex-start">Voltar</button><h2 style="font-size:clamp(44px,13vw,64px)">${codigo?'Entrar na sala '+esc(codigo):tela2=='codigo'?'Entrar na sala':'Criar sala'}</h2><form id="f" style="display:grid;gap:16px"><label>Seu nome<input id="nm" maxlength="14" autocomplete="given-name" value="${esc(nome)}"></label>${tela2=='codigo'&&!codigo?'<label>Código da sala<input id="cd" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" style="font:900 48px/1 Titulo,Impact;letter-spacing:.18em;text-transform:uppercase"></label>':''}${erro?`<p class="av" role="alert">${esc(erro)}</p>`:''}<button class="go">${tela2=='codigo'?'Entrar':'Criar sala'}</button></form></section>`,
 sala:()=>{
   if(!S||!eu()){const d=Date.now()-entrou>9000&&rede;return`<section class="pg">${topo('Sala '+esc(codigo))}<h2 style="font-size:80px;margin-top:auto">${d?(rede.online?'Não achei essa sala':'Sem conexão'):'Entrando...'}</h2><p style="margin-bottom:auto">${d?(rede.online?'Confira o código, ou peça para o dono da sala abrir o jogo no celular dele.':'Este celular não alcança a sala. Troque o Wi-Fi pelo 4G ou 5G (ou o contrário): você entra sozinho assim que conectar.'):'Procurando a turma.'}</p></section>`}
@@ -216,7 +218,7 @@ sala:()=>{
   const off=!on(v.id),pu=off?`<button class="sec" data-a="pula">Pular a vez de ${esc(v.n)}</button>`:'';
   if(S.ph=='vez'||S.ph=='count')return`<section class="pg">${topo(vol)}${av}<h2 class="imenso" style="margin-top:auto">Vez de ${esc(v.n)}</h2><p style="font-size:22px;margin-bottom:auto">${S.ult?.id==ID&&S.ult.tn==S.tn-1?`<b>Você era ${esc(S.ult.n)}.</b><br>`:''}${off?'O celular dessa pessoa saiu da sala.':S.ph=='count'?'Prepare as respostas: já vai aparecer.':'Esperando o celular ir para a testa.'}</p>${pu}${placar()}</section>`;
   if(S.ph=='res')return`<section class="pg">${topo(vol)}${av}<h2 class="imenso" style="margin-top:auto">${S.ok?'Acertou!':S.fim?'Acabou o tempo!':'Passou!'}</h2><p style="font-size:22px">${S.ok?`Ponto para ${esc(v.n)}: ${esc(S.un?.c?.n)}.`:v.t<VOLTAS?`Não conte! ${esc(v.n)} tenta de novo na próxima volta.`:`Acabaram as chances de ${esc(v.n)}.`}</p><div class="fim" style="margin-bottom:auto"><button class="sec" data-a="volta">Desfazer</button></div>${placar()}</section>`;
-  return`<section class="pg">${topo(vol)}<div class="faixa"><span class="d">Vez de ${esc(v.n)}</span><span class="d rel" data-rel></span></div>${av}<div class="papel"><p><b>${v.c.m=='onde'?'está em':'é'}</b></p><div class="d">${esc(v.c.n)}</div><p>${esc(v.c.h)}</p></div><p style="text-align:center">Responda só sim ou não.</p><div class="dois"><button data-a="pass">Passou</button><button class="go" data-a="hit">Acertou</button></div>${S.tr?'':'<button class="lk" data-a="troca">Ninguém conhece? Trocar</button>'}${pu}</section>`},
+  return`<section class="pg">${topo(vol)}<div class="faixa"><span class="d">Vez de ${esc(v.n)}</span><span class="d rel" data-rel></span></div>${av}<div class="papel"><p><b>${v.c.m=='onde'?'está aqui':'é'}</b></p><div class="d${v.c.n.length>20?' lg':''}">${esc(v.c.n)}</div><p>${esc(v.c.h)}</p></div><p style="text-align:center">${v.c.m=='onde'?'Responda sim ou não. Vale acertar a ideia. Travou? Dê uma dica.':'Responda só sim ou não.'}</p><div class="dois"><button data-a="pass">Passou</button><button class="go" data-a="hit">Acertou</button></div>${S.tr?'':'<button class="lk" data-a="troca">Ninguém conhece? Trocar</button>'}${pu}</section>`},
 solo:()=>`<section class="pg"><button class="lk" data-a="ini" style="align-self:flex-start">Voltar</button><h2 style="font-size:72px">Um celular só</h2><p>Um por vez, celular na testa. A turma dá dicas e toca nos botões. Funciona sem internet.</p>${temas(solo.t)}<div class="fim"><button class="go" data-a="soloja">Começar</button></div></section>`,
 solofim:()=>`<section class="pg"><p style="margin-top:auto">Acertos</p><h2 style="font-size:180px">${solo.l.filter(x=>x[1]).length}</h2><ul class="pl">${solo.l.map(([n,k])=>`<li class="${k?'um':''}" style="grid-template-columns:1fr auto;padding:10px 14px"><span>${esc(n)}</span><span>${k?'Acertou':'Passou'}</span></li>`).join('')}</ul><div class="fim"><button class="go" data-a="soloja">Passe o celular: próximo!</button><button class="sec" data-a="solo">Mudar temas</button><button class="lk" data-a="ini">Início</button></div></section>`};
 let tela2='';
@@ -254,8 +256,8 @@ setInterval(()=>{relogio();if(tela=='solojogo'){const n=Date.now();if(solo.ph=='
 function sm(k){if(solo.ph!='show')return;solo.l.push([solo.c.n,k]);solo.k=k;solo.ph='fb';k?sOk():sNo();vib(60);testa();setTimeout(()=>{if(tela=='solojogo'&&solo.ph=='fb'){solo.c=sorteia({t:solo.t,c:minhas()},solo.u,[]);solo.ph='show';testa()}},650)}
 
 /* ---------- toques ---------- */
-const mudaT=l=>{if(tela=='solo')solo.t=l;else{S.cfg={t:l,c:minhas()};publica()}put('temas',l);desenha()},atual=()=>tela=='solo'?solo.t:S.cfg.t;
-const KIT={mix:PAD,cre:['gospel','biblia','igreja','lugbiblia','lugigreja'],onde:TEMAS.filter(t=>t.m=='onde').map(t=>t.k),tudo:TEMAS.map(t=>t.k)};
+const mudaT=l=>{if(tela=='solo')solo.t=l;else{S.cfg={t:l,c:minhas()};publica()}put('temas2',l);desenha()},atual=()=>tela=='solo'?solo.t:S.cfg.t;
+const KIT={mix:PAD,cre:['gospel','biblia','igreja','cenabiblia','lugbiblia','lugigreja'],onde:TEMAS.filter(t=>t.m=='onde').map(t=>t.k),tudo:TEMAS.map(t=>t.k)};
 const A={
  ini:()=>{erro='';codigo='';tela='ini';if(location.hash)history.replaceState(null,'',location.pathname);desenha()},como:()=>{tela='como';desenha()},
  criar:()=>{erro='';codigo='';tela2='criar';tela='nome';desenha();$('#nm').focus()},codigo:()=>{erro='';codigo='';tela2='codigo';tela='nome';desenha();(nome?$('#cd'):$('#nm')).focus()},
@@ -266,7 +268,7 @@ const A={
  msalva:()=>{put('minhas',$('#mt').value.slice(0,6000));A.x();const l=atual().filter(x=>x!='minhas');mudaT(minhas().length?[...l,'minhas']:l.length?l:PAD)},msem:()=>{A.x();const l=atual().filter(x=>x!='minhas');mudaT(l.length?l:PAD)},
  comeca:()=>age('comeca'),lobby:()=>age('sala'),pronto:()=>age('pronto'),hit:()=>age('hit'),pass:()=>age('pass'),troca:()=>age('troca'),volta:()=>age('volta'),pula:()=>age('pula'),assume,
  descobre:()=>{cobre=0;testa();relogio()},
- solo:()=>{solo={t:get('temas',PAD),u:get('usadas',[])};tela='solo';desenha()},soloja:()=>{solo.l=[];solo.ph='count';solo.fim=Date.now()+3600;tela='solojogo';acesa(1);testa()},sp:()=>sm(0),sh:()=>sm(1)
+ solo:()=>{solo={t:get('temas2',PAD),u:get('usadas',[])};tela='solo';desenha()},soloja:()=>{solo.l=[];solo.ph='count';solo.fim=Date.now()+3600;tela='solojogo';acesa(1);testa()},sp:()=>sm(0),sh:()=>sm(1)
 };
 TL.solojogo=()=>'<section class="pg"></section>';
 function caixa(t,p,b,x=''){A.x();const d=document.createElement('dialog');d.innerHTML=`<h2 style="font-size:46px">${esc(t)}</h2><p style="margin:10px 0 16px;overflow-wrap:anywhere">${esc(p)}</p>${x}<div style="display:grid;gap:10px;margin-top:14px">${b.map(([a,n],i)=>`<button data-a="${a}" class="${i?'sec':'go'}" ${i?'style="box-shadow:inset 0 0 0 3px var(--n)"':''}>${n}</button>`).join('')}</div>`;d.style.cssText='border:0;padding:22px;width:min(92vw,440px);background:var(--cal);color:var(--n);border-radius:0 0 48px 0';if(x)setTimeout(()=>{const m=$('#mt');if(m)m.style.boxShadow='inset 0 0 0 3px var(--n)'});d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal()}
@@ -278,7 +280,7 @@ async function volta(s){S=s.s;cobre=S.vez==ID&&['count','show'].includes(S.ph)?1
   const era=S.host==ID,g=S;if(era)S={...g,host:'?'+ID};desenha();await conecta(s.c);if(era)setTimeout(()=>{if(S?.host=='?'+ID){S={...g,q:g.q+1};if(['count','show'].includes(S.ph)){S.left0=TEMPO*1000;S.ph='vez'}publica()}},2500)}
 /* pacote particular da turma: cifrado no site, abre com o código do link */
 async function turma(c){try{const te=new TextEncoder(),b=new Uint8Array(await(await fetch('turma.enc')).arrayBuffer()),k=await crypto.subtle.importKey('raw',te.encode(c),'PBKDF2',false,['deriveKey']),
-  y=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b.slice(0,16),iterations:310000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt']);put('minhas',new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},y,b.slice(28))));put('temas',[...new Set([...get('temas',PAD),'minhas'])]);caixa('Tema de vocês pronto','As cartas da turma já estão neste celular. Crie a sala por ele.',[['x','Bora']])}catch{}}
+  y=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b.slice(0,16),iterations:310000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt']);put('minhas',new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},y,b.slice(28))));put('temas2',[...new Set([...get('temas2',PAD),'minhas'])]);caixa('Tema de vocês pronto','As cartas da turma já estão neste celular. Crie a sala por ele.',[['x','Bora']])}catch{}}
 function rota(){const h=location.hash.slice(1),t=h.match(/^turma=([\w-]+)$/),s=get('sala'),v=s&&Date.now()-s.em<144e5;
   if(t){history.replaceState(null,'',location.pathname);turma(t[1])}
   else if(/^[A-Za-z]{5}$/.test(h)){const c=h.toUpperCase();if(rede&&codigo==c)return;if(v&&s.c==c)return volta(s);if(rede)sair();codigo=c;tela2='codigo';tela='nome'}
