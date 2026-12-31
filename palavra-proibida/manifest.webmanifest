@@ -1,0 +1,29 @@
+{
+ "name": "Palavra Proibida",
+ "short_name": "Palavra Proibida",
+ "description": "Faça sua dupla acertar a palavra sem dizer as 5 proibidas.",
+ "lang": "pt-BR",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#1F3FCC",
+ "theme_color": "#1F3FCC",
+ "categories": [
+  "games"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
