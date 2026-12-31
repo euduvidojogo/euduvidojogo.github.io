@@ -98,14 +98,14 @@ h3{font-size:18px;margin:10px 0 0}
 const $=s=>document.querySelector(s),app=$('#app'),tst=$('#tst'),tin=$('#tin');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('qse2-'+k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem('qse2-'+k,JSON.stringify(v))}catch{}};
-const VOLTAS=3,LET='ABCDEFGHJKLMNPRSTUVXZ';
+const LET='ABCDEFGHJKLMNPRSTUVXZ';
 const rid=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>LET[x%LET.length]).join('');
 const ID=get('id')||(()=>{const x=rid(10);put('id',x);return x})();
 const PER={quem:'Quem sou eu?',que:'O que sou eu?',onde:'Onde estou?'};
 const PAD=['cantores','tv','futebol','games','gospel','biblia','desenhos','herois','cenaesporte','cenahist','cenatela','cenatv','cenameme','cenabiblia','situacao','brasil'];
 let nome=get('nome',''),tela='ini',erro='',codigo='',S=null,rede=null,fila=[],visto={},fimEm=0,entrou=0,vendoQR=0,solo=null,mudo=Date.now();
 
-const tempoOk=x=>[60,120,180].includes(+x)?+x:120,TP=()=>tempoOk(S?.cfg?.s)*1000;
+const tempoOk=x=>[60,120].includes(+x)?+x:0,TP=()=>tempoOk(S?.cfg?.s)*1000; /* 0 = sem limite */
 /* ---------- cartas ---------- */
 const minhas=()=>get('minhas','').split('\n').map(x=>x.trim().slice(0,80)).filter(Boolean).slice(0,120);
 function sorteia(cfg,used,fora){
@@ -125,9 +125,10 @@ function festa(){$('.cf')?.remove();const c=document.createElement('div');c.clas
 const P=id=>S?.p.find(x=>x.id==id),eu=()=>P(ID),dono=()=>S?.host==ID,on=id=>id==ID||Date.now()-(visto[id]||0)<11000;
 const IDOK=x=>typeof x=='string'&&/^[A-Z]{10}$/.test(x);
 /* nada que chega pela sala entra na tela sem conferência */
-const limpa=o=>Array.isArray(o.p)&&o.p.length<20&&IDOK(o.host)&&Array.isArray(o.ack)&&Array.isArray(o.used)&&Array.isArray(o.cfg?.t)&&['lobby','vez','count','show','res','fim'].includes(o.ph)&&[o.e,o.q,o.tn].every(Number.isFinite)&&o.p.every(p=>IDOK(p.id)&&typeof p.n=='string'&&Number.isFinite(p.s)&&Number.isFinite(p.t)&&(!p.c||typeof p.c.n=='string'&&Object.hasOwn(PER,p.c.m))&&(!p.g||Array.isArray(p.g))&&(!p.f||Array.isArray(p.f)));
+const limpa=o=>Array.isArray(o.p)&&o.p.length<20&&IDOK(o.host)&&Array.isArray(o.ack)&&Array.isArray(o.used)&&Array.isArray(o.cfg?.t)&&['lobby','vez','count','show','res','rodada','fim'].includes(o.ph)&&[o.e,o.q,o.tn].every(Number.isFinite)&&o.p.every(p=>IDOK(p.id)&&typeof p.n=='string'&&Number.isFinite(p.s)&&Number.isFinite(p.t)&&[0,1,2].includes(p.d)&&(!p.c||typeof p.c.n=='string'&&Object.hasOwn(PER,p.c.m))&&(!p.g||Array.isArray(p.g))&&(!p.f||Array.isArray(p.f)));
+const salvo=()=>{const x=get('sala');try{return x?.s&&/^[A-Z]{5}$/.test(x.c)&&limpa(x.s)?x:null}catch{return null}};
 const nova=(a,b)=>!b||a.e>b.e||(a.e==b.e&&(a.q>b.q||(a.q==b.q&&a.host>b.host)));
-const guarda=()=>{if(S)put('sala',{c:codigo,s:S,em:Date.now()})};
+const guarda=()=>{if(S)put('sala',{c:codigo,s:S.host[0]=='?'?{...S,host:ID}:S,em:Date.now()})};
 function publica(){S.q++;S.left=S.ph=='show'||S.ph=='count'||S.ph=='res'?Math.max(0,fimEm-Date.now()):0;guarda();rede?.send('s',S,1);desenha()}
 function age(a,x={}){const m={...x,a,id:ID,k:rid(8),tn:S?.tn};if(dono()){aplica(m);return}m.nt=0;fila.push(m);rede?.send('a',m)}
 /* repete a ação até o anfitrião confirmar */
@@ -135,31 +136,36 @@ setInterval(()=>{if(!rede||!S)return;fila=fila.filter(m=>!S.ack.includes(m.k)&&+
 function fase(ph,ms=0){S.ph=ph;fimEm=Date.now()+ms}
 function nomeLivre(n,id){n=n.trim().slice(0,14)||'Jogador';let r=n,i=2;while(S.p.some(p=>p.id!=id&&p.n.toLowerCase()==r.toLowerCase()))r=n+' '+i++;return r}
 const emUso=()=>S.p.flatMap(x=>[x.n,x.c?.n||'']).map(n=>n.toLowerCase());
+/* a rodada só acaba quando todos descobrem o próprio personagem */
 function proximo(){
-  const t=Math.min(...S.p.map(p=>p.t));if(!S.p.length||t>=VOLTAS){S.vez=null;return fase('fim')}
-  const i=S.p.findIndex(p=>p.id==S.vez),o=[...S.p.slice(i+1),...S.p.slice(0,i+1)];
-  const c=S.p.filter(p=>p.t==t),p=o.find(x=>c.includes(x));S.vez=p.id;S.tn++;S.tr=0;S.un=null;S.left0=TP();
-  p.c=sorteia(S.cfg,S.used,emUso());fase('vez')}
-function fecha(ok,fim){S.fim=fim?1:0;S.ult={id:S.vez,n:P(S.vez).c.n,tn:S.tn};const p=P(S.vez);S.un={left:Math.max(5000,fimEm-Date.now()),c:p.c};S.ok=ok;p.t++;if(ok){p.s++;(p.g??=[]).push(p.c.n)}else(p.f??=[]).push(p.c.n);p.c=null;fase('res',6500)}
+  const i=S.p.findIndex(p=>p.id==S.vez),o=[...S.p.slice(i+1),...S.p.slice(0,i+1)],p=o.find(x=>!x.d);S.un=null;S.tr=0;
+  if(!p){S.vez=null;return fase('rodada')}
+  S.vez=p.id;S.tn++;S.left0=TP();if(!p.c)p.c=sorteia(S.cfg,S.used,emUso());fase('vez')}
+function novaRodada(){S.rd=(S.rd||0)+1;S.p.forEach(p=>{p.d=0;p.t=0;p.c=null;p.u=null;p.pt=0});S.p.forEach(p=>p.c=sorteia(S.cfg,S.used,emUso()));const n=S.p.length;S.vez=S.p[(S.rd-2+n)%n].id;proximo()}
+/* k: 1 acertou, 0 passou a vez (o personagem continua), 2 desistiu */
+function fecha(k,fim){const p=P(S.vez),pt=k==1?S.p.length-S.p.filter(x=>x.d==1).length:0;S.fim=fim?1:0;S.ok=k;S.pt=pt;S.un={left:TP()?Math.max(5000,fimEm-Date.now()):0,c:p.c};p.t++;
+  if(k){S.ult={id:p.id,n:p.c.n,tn:S.tn};p.d=k;p.u=p.c.n;p.pt=pt;p.s+=pt;p.c=null}else S.ult=null;fase('res',k?6500:3500)}
 function aplica(m){
   if(!dono()||S.ack.includes(m.k))return;S.ack.push(m.k);if(S.ack.length>40)S.ack.shift();
   const p=P(m.id),vez=m.tn==S.tn,meu=m.id==S.vez;visto[m.id]=Date.now();
   switch(m.a){
-    case'entra':if(!IDOK(m.id)||typeof m.n!='string'||S.fora?.includes(m.id))break;if(p)p.n=nomeLivre(m.n,m.id);else if(S.p.length<14)S.p.push({id:m.id,n:nomeLivre(m.n,m.id),s:0,c:null,g:[],t:['lobby','fim'].includes(S.ph)?0:Math.min(VOLTAS-1,Math.max(...S.p.map(x=>x.t)))});break;
+    case'entra':if(!IDOK(m.id)||typeof m.n!='string'||S.fora?.includes(m.id))break;if(p)p.n=nomeLivre(m.n,m.id);else if(S.p.length<14)S.p.push({id:m.id,n:nomeLivre(m.n,m.id),s:0,c:null,t:0,d:S.ph=='rodada'?2:0});break;
     case'sai':{const era=S.vez==m.id&&!['lobby','fim'].includes(S.ph);if(S.host==m.id){const h=S.p.find(x=>x.id!=m.id&&on(x.id))||S.p.find(x=>x.id!=m.id);if(h)S.host=h.id;S.e++}const i=S.p.findIndex(x=>x.id==m.id);if(i>=0)S.p.splice(i,1);if(era&&S.p.length)proximo();break}
     case'tira':if(m.id==S.host){const i=S.p.findIndex(x=>x.id==m.q);if(i>=0&&m.q!=S.host){const era=S.vez==m.q&&!['lobby','fim'].includes(S.ph);S.p.splice(i,1);S.fora=[...(S.fora||[]),m.q].slice(-20);if(era)proximo()}}break;
     case'pronto':if(vez&&meu&&S.ph=='vez')fase('count',3600);break;
-    case'hit':case'pass':if(vez&&!meu&&S.ph=='show')fecha(m.a=='hit'?1:0);break;
+    case'hit':case'pass':case'desiste':if(vez&&!meu&&S.ph=='show')fecha({hit:1,pass:0,desiste:2}[m.a]);break;
     case'troca':if(vez&&!meu&&S.ph=='show'&&!S.tr){S.tr=1;P(S.vez).c=sorteia(S.cfg,S.used,emUso())}break;
-    case'volta':if(vez&&!meu&&S.ph=='res'&&S.un){const v=P(S.vez);v.t--;if(S.ok){v.s--;v.g?.pop()}else v.f?.pop();v.c=S.un.c;S.left0=S.un.left;S.un=null;fase('vez')}break;
-    case'pula':if(vez&&!meu&&['vez','count','show'].includes(S.ph)){P(S.vez).t++;P(S.vez).c=null;proximo()}break;
-    case'comeca':if(m.id==S.host&&S.p.length>1&&['lobby','fim'].includes(S.ph)){S.p.forEach(x=>{x.s=x.t=0;x.c=null;x.g=[];x.f=[]});S.vez=null;proximo()}break;
+    case'volta':if(vez&&!meu&&S.ph=='res'&&S.un){const v=P(S.vez);v.t--;if(S.ok){v.s-=v.pt;v.pt=0;v.d=0;v.u=null}v.c=S.un.c;S.left0=S.un.left;S.un=null;fase('vez')}break;
+    case'pula':if(vez&&!meu&&['vez','count','show'].includes(S.ph)){const v=P(S.vez);v.d=2;v.u=v.c?.n;v.c=null;proximo()}break;
+    case'comeca':if(m.id==S.host&&S.p.length>1&&['lobby','fim'].includes(S.ph)){S.p.forEach(x=>x.s=0);S.rd=0;S.vez=null;novaRodada()}break;
+    case'outra':if(S.ph=='rodada'&&p&&m.rd==S.rd&&S.p.length>1)novaRodada();break;
+    case'encerra':if(m.id==S.host&&S.ph=='rodada')fase('fim');break;
     case'sala':if(m.id==S.host){S.vez=null;fase('lobby')}break;
   }
   if(S.p.length<2&&!['lobby','fim'].includes(S.ph)){S.vez=null;fase('lobby')}
   publica()}
 /* relógio do anfitrião */
-setInterval(()=>{if(!dono()||!rede)return;const n=Date.now();if(S.ph=='count'&&n>=fimEm){fase('show',S.left0);publica()}else if(S.ph=='show'&&n>=fimEm){fecha(0,1);publica()}else if(S.ph=='res'&&n>=fimEm){proximo();publica()}},120);
+setInterval(()=>{if(!dono()||!rede)return;const n=Date.now();if(S.ph=='count'&&n>=fimEm){fase('show',S.left0);publica()}else if(S.ph=='show'&&TP()&&n>=fimEm){fecha(0,1);publica()}else if(S.ph=='res'&&n>=fimEm){proximo();publica()}},120);
 function recebe(k,o){
   if(!o||typeof o!='object')return;
   if(k=='a'&&dono())aplica(o);
@@ -171,8 +177,8 @@ function recebe(k,o){
     sinais(ant);desenha()}}
 function sinais(a){if(S.ph=='vez')cobre=0;if(!a||a.ph==S.ph&&a.tn==S.tn)return;const meu=S.vez==ID;
   if(S.ph=='vez'&&meu){vib([120,60,120]);bip(784,.2);bip(1047,.3,.2,.16)}
-  if(S.ph=='res'){S.ok?sOk():sNo();vib(S.ok?[80,40,160]:200);if(S.ok)festa()}
-  if(S.ph=='fim'){sOk();festa()}}
+  if(S.ph=='res'){S.ok==1?sOk():S.ok?sNo():bip(330,.15);vib(S.ok==1?[80,40,160]:80);if(S.ok==1)festa()}
+  if(['rodada','fim'].includes(S.ph)){sOk();festa()}}
 async function conecta(c){
   codigo=c;visto={};fila=[];const r=await abrirSala(c,{msg:recebe,change:()=>desenha(),ready:()=>{oi();if(dono())rede?.send('s',S,1);else if(S&&!eu()&&nome)age('entra',{n:nome})}});
   if(codigo!=c){r.stop();return}rede=r;entrou=mudo=Date.now();acesa(1)}
@@ -180,12 +186,12 @@ const oi=()=>rede?.send('p',{id:ID});
 setInterval(()=>{if(!rede)return;oi();if(!rede.vivo)mudo=Date.now();if(dono()){S.left=Math.max(0,fimEm-Date.now());rede.send('s',S,1)}desenha()},3500);
 async function criar(){
   let g=get('temas2',PAD).filter(k=>k=='minhas'||TEMAS.some(t=>t.k==k));if(!g.length)g=PAD;
-  S={e:1,q:1,host:ID,ph:'lobby',p:[{id:ID,n:nome,s:0,t:0,c:null,g:[]}],cfg:{t:g,c:minhas(),s:tempoOk(get('tempo',120))},used:get('usadas',[]),ack:[],tn:0,vez:null,left:0};
+  S={e:1,q:1,host:ID,ph:'lobby',p:[{id:ID,n:nome,s:0,t:0,d:0,c:null}],cfg:{t:g,c:minhas(),s:tempoOk(get('tempo2',0))},used:get('usadas',[]),ack:[],tn:0,vez:null,left:0};
   tela='sala';const c=rid(5);history.replaceState(null,'','#'+c);desenha();await conecta(c);publica()}
 async function entrar(c){S=null;tela='sala';history.replaceState(null,'','#'+c);desenha();await conecta(c);desenha()}
 function sair(quieto,msg=''){if(rede){if(!quieto&&S){if(dono()&&S.p.length<2)rede.clear();else if(dono())aplica({a:'sai',id:ID,k:rid(8),tn:S.tn});else rede.send('a',{a:'sai',id:ID,k:rid(8),tn:S.tn})}rede.stop()}
   if(S?.used)put('usadas',S.used);rede=null;S=null;fila=[];codigo='';put('sala',null);acesa(0);erro=msg;tela='ini';history.replaceState(null,'',location.pathname);desenha()}
-function assume(){S={...S,e:S.e+1,host:ID};if(S.ph=='count'||S.ph=='show'){S.left0=Math.max(8000,fimEm-Date.now());fase('vez')}publica()}
+function assume(){S={...S,e:S.e+1,host:ID};if(S.ph=='count'||S.ph=='show'){S.left0=TP()?Math.max(8000,fimEm-Date.now()):0;fase('vez')}publica()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S?.vez==ID)cobre=1}else if(rede){testa();rede.kick();mudo=Date.now();oi();acesa(1)}});
 addEventListener('online',()=>rede?.kick());addEventListener('pagehide',guarda);
 
@@ -201,30 +207,31 @@ const soma=l=>TEMAS.filter(t=>l.includes(t.k)).reduce((a,t)=>a+t.t.length,0)+(l.
 const temas=l=>{const b=m=>TEMAS.filter(t=>m=='quem'?t.m!='onde':t.m=='onde'&&!!t.c==(m=='cena')).map(t=>`<button data-a="tema" data-v="${t.k}" aria-pressed="${l.includes(t.k)}">${t.n}</button>`).join('');
   return`<div class="at"><button data-a="kit" data-v="mix">Mistura boa</button><button data-a="kit" data-v="cre">Mundo evangélico</button><button data-a="kit" data-v="onde">Só Onde estou</button><button data-a="kit" data-v="tudo">Tudo</button></div>
   <h3>Quem sou eu?</h3><div class="tem">${b('quem')}<button data-a="minhas" aria-pressed="${l.includes('minhas')}">Tema de vocês${minhas().length?` (${minhas().length})`:': escrever'}</button></div><h3>Onde estou? Cenas e momentos</h3><div class="tem">${b('cena')}</div><h3>Onde estou? Lugares</h3><div class="tem">${b('onde')}</div>`};
-const tempos=v=>`<h3>Tempo por rodada</h3><div class="tem" style="grid-template-columns:repeat(3,1fr)">${[60,120,180].map(x=>`<button data-a="tempo" data-v="${x}" aria-pressed="${v==x}">${x/60} min</button>`).join('')}</div>`;
+const tempos=v=>`<h3>Tempo de cada vez</h3><div class="tem" style="grid-template-columns:repeat(3,1fr)">${[0,60,120].map(x=>`<button data-a="tempo" data-v="${x}" aria-pressed="${v==x}">${x?x/60+' min':'Sem limite'}</button>`).join('')}</div>`;
 const TL={
-ini:()=>{const s=get('sala'),v=s&&Date.now()-s.em<144e5&&s.c;return`<section class="pg cv">${mural()}<h1>Quem sou eu?</h1><p class="sub">Todo mundo sabe, menos você. Um personagem por rodada, e a turma dá as dicas.</p>${erro?`<p class="av" role="alert">${esc(erro)}</p>`:''}
+ini:()=>{const s=salvo(),v=s&&Date.now()-s.em<144e5&&s.c;return`<section class="pg cv">${mural()}<h1>Quem sou eu?</h1><p class="sub">Todo mundo sabe, menos você. A rodada só acaba quando todos descobrirem.</p>${erro?`<p class="av" role="alert">${esc(erro)}</p>`:''}
   <div class="fim">${v?`<button class="go" data-a="voltar">Voltar para a sala ${esc(v)}</button><button class="sec" data-a="criar">Criar outra sala</button>`:`<button class="go" data-a="criar">Criar sala</button>`}<button class="sec" data-a="codigo">Entrar com código</button><div class="linha"><button class="lk" data-a="solo">Um celular só</button><button class="lk" data-a="como">Como joga</button></div></div></section>`},
-como:()=>`<section class="pg"><h2 style="font-size:72px">Como joga</h2>${[['Entre na sala','Um cria e manda o link. Cada um entra com o próprio celular.'],['Uma pessoa por rodada','Sai um personagem ou uma cena só. Na sua vez, a tela mostra quem você é ou em que cena você está, como o primeiro voo do 14-Bis. Só os outros veem.'],['A turma detalha','Todo mundo vai dando dicas e detalhes até você acertar. Só não vale dizer o nome. Você também pode perguntar.'],['Acertou ou acabou o tempo','Os outros marcam no celular deles. Aí começa outra rodada, com outra pessoa e outro personagem.']].map(([a,b],i)=>`<div style="display:flex;gap:14px;align-items:center">${cracha(String(i+1),i)}<p><b>${a}</b><br>${b}</p></div>`).join('')}<p>Cada um adivinha 3 vezes. Quem acertar mais ganha.</p><div class="fim"><button class="go" data-a="ini">Entendi</button></div></section>`,
+como:()=>`<section class="pg"><h2 style="font-size:72px">Como joga</h2>${[['Entre na sala','Um cria e manda o link. Cada um entra com o próprio celular.'],['Cada um tem um personagem','Ou uma cena, como o primeiro voo do 14-Bis. Você vê o dos outros, nunca o seu.'],['Na sua vez, celular na testa','A turma vai dando detalhes, e você tenta descobrir. Só não vale dizer o nome. Você também pode perguntar.'],['Não descobriu? Passa a vez','O personagem continua com você, e na próxima vez você tenta de novo.']].map(([a,b],i)=>`<div style="display:flex;gap:14px;align-items:center">${cracha(String(i+1),i)}<p><b>${a}</b><br>${b}</p></div>`).join('')}<p>A rodada acaba quando todo mundo descobrir o seu. Quem descobre primeiro ganha mais pontos.</p><div class="fim"><button class="go" data-a="ini">Entendi</button></div></section>`,
 nome:()=>`<section class="pg"><button class="lk" data-a="ini" style="align-self:flex-start">Voltar</button><h2 style="font-size:clamp(44px,13vw,64px)">${codigo?'Entrar na sala '+esc(codigo):tela2=='codigo'?'Entrar na sala':'Criar sala'}</h2><form id="f" style="display:grid;gap:16px"><label>Seu nome<input id="nm" maxlength="14" autocomplete="given-name" value="${esc(nome)}"></label>${tela2=='codigo'&&!codigo?'<label>Código da sala<input id="cd" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" style="font:900 48px/1 Titulo,Impact;letter-spacing:.18em;text-transform:uppercase"></label>':''}${erro?`<p class="av" role="alert">${esc(erro)}</p>`:''}<button class="go">${tela2=='codigo'?'Entrar':'Criar sala'}</button></form></section>`,
 sala:()=>{
   if(!S||!eu()){const d=Date.now()-entrou>9000&&rede;return`<section class="pg">${topo('Sala '+esc(codigo))}<h2 style="font-size:80px;margin-top:auto">${d?(rede.online?'Não achei essa sala':'Sem conexão'):'Entrando...'}</h2><p style="margin-bottom:auto">${d?(rede.online?'Confira o código, ou peça para o dono da sala abrir o jogo no celular dele.':'Este celular não alcança a sala. Troque o Wi-Fi pelo 4G ou 5G (ou o contrário): você entra sozinho assim que conectar.'):'Procurando a turma.'}</p></section>`}
   const semHost=!dono()&&!on(S.host)&&!!rede?.vivo&&Date.now()-mudo>12000,av=(rede&&!rede.online&&Date.now()-entrou>5000?'<p class="av" role="status">Sem conexão. Reconectando... Se demorar, troque o Wi-Fi pelo 4G ou 5G.</p>':'')+(semHost?`<div class="av" role="alert"><p>O celular de ${esc(P(S.host)?.n||'quem criou')} saiu da sala.</p><button class="go" data-a="assume" style="margin-top:8px">Continuar a sala daqui</button></div>`:'');
   if(S.ph=='lobby')return`<section class="pg">${topo('Sala privada')}<div class="cod" aria-label="Código ${esc(codigo)}">${[...codigo].map(c=>`<b>${c}</b>`).join('')}</div>${av}<button class="go" data-a="convida">Convidar a turma</button>${vendoQR?`<div class="qr">${qr()}</div>`:''}<button class="lk" data-a="qr">${vendoQR?'Esconder':'Mostrar'} QR code</button>
     <h3>${S.p.length} na sala</h3>${lista()}${dono()?`${tempos(tempoOk(S.cfg.s))}<h3>Temas: ${soma(S.cfg.t)} cartas</h3>${temas(S.cfg.t)}<div style="height:80px"></div><div style="position:fixed;inset:auto 0 0;background:var(--v);padding:12px 18px calc(12px + env(safe-area-inset-bottom))"><button class="go" data-a="comeca" ${S.p.length<2?'disabled':''} style="display:block;max-width:524px;margin:0 auto">${S.p.length<2?'Esperando mais alguém':'Começar com '+S.p.length}</button></div>`:
-    `<div class="fim"><p style="font-size:22px">Um personagem por rodada. Na sua vez, celular na testa: a turma dá detalhes até você acertar.</p><p><b>${esc(P(S.host)?.n)} já vai começar.</b></p></div>`}</section>`;
-  if(S.ph=='fim'){const o=[...S.p].sort((a,b)=>b.s-a.s),mx=o[0]?.s||0,w=o.filter(p=>p.s==mx);return`<section class="pg">${topo('Placar final')}${av}<p>${mx?(w.length>1?'Campeões da testa':'Campeão da testa'):'Fim de jogo'}</p><h2 class="aj" style="font-size:clamp(64px,22vw,110px)">${mx?esc(w.map(p=>p.n).join(' e ')):'Ninguém acertou!'}</h2><ul class="pl">${o.map(p=>`<li class="${mx&&p.s==mx?'um':''}">${cracha(p.n,S.p.indexOf(p))}<span>${esc(p.n)}<small>${p.g?.length?'Acertou '+esc(p.g.join(', ')):''}${p.f?.length?`${p.g?.length?'. ':''}Não acertou ${esc(p.f.join(', '))}`:''}</small></span><span class="d">${p.s}</span></li>`).join('')}</ul>
+    `<div class="fim"><p style="font-size:22px">Cada um tem um personagem. Na sua vez, celular na testa: a turma dá detalhes. A rodada só acaba quando todos descobrirem.</p><p><b>${esc(P(S.host)?.n)} já vai começar.</b></p></div>`}</section>`;
+  if(S.ph=='fim'){const o=[...S.p].sort((a,b)=>b.s-a.s),mx=o[0]?.s||0,w=o.filter(p=>p.s==mx);return`<section class="pg">${topo('Placar final')}${av}<p>${mx?(w.length>1?'Campeões da testa':'Campeão da testa'):'Fim de jogo'}</p><h2 class="aj" style="font-size:clamp(64px,22vw,110px)">${mx?esc(w.map(p=>p.n).join(' e ')):'Ninguém acertou!'}</h2><ul class="pl">${o.map(p=>`<li class="${mx&&p.s==mx?'um':''}">${cracha(p.n,S.p.indexOf(p))}<span>${esc(p.n)}<small></small></span><span class="d">${p.s}</span></li>`).join('')}</ul>
     <div class="fim">${dono()?'<button class="go" data-a="comeca">Jogar de novo</button><button class="sec" data-a="lobby">Mudar temas</button>':`<p><b>Esperando ${esc(P(S.host)?.n)} começar outra.</b></p>`}</div></section>`}
-  const v=P(S.vez);if(!v)return`<section class="pg">${topo('')}${av}</section>`;const meu=v.id==ID,nr=S.p.reduce((a,p)=>a+Math.min(p.t,VOLTAS),0)+(S.ph=='res'?0:1),vol=`Rodada ${Math.min(nr,S.p.length*VOLTAS)} de ${S.p.length*VOLTAS}`;
-  if(meu)return`<section class="pg">${topo(vol)}${av}<h2 class="imenso" style="margin-top:auto">Sua vez!</h2><h2 style="font-size:44px;color:var(--r)">${PER[v.c?.m||'quem']}</h2><p style="font-size:22px">Segure o celular deitado na testa, tela para a turma. Eles vão dando detalhes até você acertar. Pode perguntar também.</p><div class="fim" style="margin-bottom:auto"><button class="go" data-a="pronto" style="min-height:96px">Pôr na testa</button></div></section>`;
+  if(S.ph=='rodada')return`<section class="pg">${topo('Rodada '+S.rd)}${av}<h2 class="aj" style="font-size:64px">${S.p.every(p=>p.d==1)?'Todos descobriram!':'Fim da rodada!'}</h2><ul class="pl">${[...S.p].sort((a,b)=>b.pt-a.pt).map(p=>`<li class="${p.d==1?'um':''}">${cracha(p.n,S.p.indexOf(p))}<span>${esc(p.n)}<small>${p.u?(p.d==1?'Era ':'Não descobriu: ')+esc(p.u):'Entra na próxima rodada'}</small></span><span class="d">+${p.pt}</span></li>`).join('')}</ul><h3>Placar</h3>${placar()}<div class="fim" style="position:sticky;bottom:0;background:var(--v);padding:8px 0"><button class="go" data-a="outra">Próxima rodada</button>${dono()?'<button class="sec" data-a="encerra">Encerrar e ver o campeão</button>':''}</div></section>`;
+  const v=P(S.vez);if(!v)return`<section class="pg">${topo('')}${av}</section>`;const meu=v.id==ID,vol=`Rodada ${S.rd}: ${S.p.filter(p=>p.d).length} de ${S.p.length} prontos`;
+  if(meu)return`<section class="pg">${topo(vol)}${av}<h2 class="imenso" style="margin-top:auto">Sua vez!</h2><h2 style="font-size:44px;color:var(--r)">${PER[v.c?.m||'quem']}</h2><p style="font-size:22px">Segure o celular deitado na testa, tela para a turma. ${v.t?'Seu personagem é o mesmo de antes.':'Eles vão dando detalhes. Pode perguntar também.'}</p><div class="fim" style="margin-bottom:auto"><button class="go" data-a="pronto" style="min-height:96px">Pôr na testa</button></div></section>`;
   const off=!on(v.id),pu=off?`<button class="sec" data-a="pula">Pular a vez de ${esc(v.n)}</button>`:'';
   if(S.ph=='vez'||S.ph=='count')return`<section class="pg">${topo(vol)}${av}<h2 class="imenso" style="margin-top:auto">Vez de ${esc(v.n)}</h2><p style="font-size:22px;margin-bottom:auto">${S.ult?.id==ID&&S.ult.tn==S.tn-1?`<b>Você era ${esc(S.ult.n)}.</b><br>`:''}${off?'O celular dessa pessoa saiu da sala.':S.ph=='count'?'Preparem as dicas: já vai aparecer.':'Esperando o celular ir para a testa.'}</p>${pu}${placar()}</section>`;
-  if(S.ph=='res')return`<section class="pg">${topo(vol)}${av}<h2 class="imenso" style="margin-top:auto">${S.ok?'Acertou!':S.fim?'Acabou o tempo!':'Não foi!'}</h2><p style="font-size:22px">${S.ok?`Ponto para ${esc(v.n)}: ${esc(S.un?.c?.n)}.`:`Era ${esc(S.un?.c?.n)}. Já vem outra rodada, com outro personagem.`}</p><div class="fim" style="margin-bottom:auto"><button class="sec" data-a="volta">Desfazer</button></div>${placar()}</section>`;
-  return`<section class="pg">${topo(vol)}<div class="faixa"><span class="d">Vez de ${esc(v.n)}</span><span class="d rel" data-rel></span></div>${av}<div class="papel"><p><b>${v.c.m=='onde'?'está aqui':'é'}</b></p><div class="d${v.c.n.length>20?' lg':''}">${esc(v.c.n)}</div><p>${esc(v.c.h)}</p></div><p style="text-align:center"><b>Deem detalhes até acertar!</b> ${v.c.m=='onde'?'Vale acertar a ideia da cena.':'Só não vale dizer o nome.'}</p><div class="dois"><button data-a="pass">Desistiu</button><button class="go" data-a="hit">Acertou</button></div>${S.tr?'':'<button class="lk" data-a="troca">Ninguém conhece? Trocar</button>'}${pu}</section>`},
-solo:()=>`<section class="pg"><button class="lk" data-a="ini" style="align-self:flex-start">Voltar</button><h2 style="font-size:72px">Um celular só</h2><p>Um personagem por rodada, celular na testa. A turma dá detalhes até a pessoa acertar e toca nos botões. Funciona sem internet.</p>${tempos(tempoOk(get('tempo',120)))}${temas(solo.t)}<div class="fim"><button class="go" data-a="soloja">Começar</button></div></section>`,
-solofim:()=>{const[n,k]=solo.l.at(-1),c=solo.l.filter(x=>x[1]).length;return`<section class="pg"><h2 class="imenso" style="margin-top:auto">${k?'Acertou!':solo.tmp?'Acabou o tempo!':'Não foi!'}</h2><p style="font-size:24px">Era <b>${esc(n)}</b>.</p><p>Acertos até agora: <b>${c} de ${solo.l.length}</b></p><div class="fim" style="margin-bottom:auto"><button class="go" data-a="sprox">Próxima rodada</button><button class="sec" data-a="solo">Mudar temas ou tempo</button><button class="lk" data-a="ini">Início</button></div></section>`}};
+  if(S.ph=='res')return`<section class="pg">${topo(vol)}${av}<h2 class="imenso" style="margin-top:auto">${S.ok==1?'Acertou!':S.ok?'Desistiu!':S.fim?'Acabou o tempo!':'Passou a vez'}</h2><p style="font-size:22px">${S.ok==1?`${esc(v.n)} era ${esc(S.un?.c?.n)} e ganhou ${S.pt} ${S.pt==1?'ponto':'pontos'}.`:S.ok?`Era ${esc(S.un?.c?.n)}.`:`Não conte quem é! ${esc(v.n)} continua com o mesmo personagem.`}</p><div class="fim" style="margin-bottom:auto"><button class="sec" data-a="volta">Desfazer</button></div>${placar()}</section>`;
+  return`<section class="pg">${topo(vol)}<div class="faixa"><span class="d">Vez de ${esc(v.n)}</span>${TP()?'<span class="d rel" data-rel></span>':''}</div>${av}<div class="papel"><p><b>${v.c.m=='onde'?'está aqui':'é'}</b></p><div class="d${v.c.n.length>20?' lg':''}">${esc(v.c.n)}</div><p>${esc(v.c.h)}</p></div><p style="text-align:center"><b>Deem detalhes!</b> ${v.c.m=='onde'?'Vale acertar a ideia da cena.':'Só não vale dizer o nome.'}</p><div class="dois"><button data-a="pass" style="font-size:27px">Passar a vez</button><button class="go" data-a="hit">Acertou</button></div><div class="linha">${S.tr||v.t?'<span></span>':'<button class="lk" data-a="troca">Trocar personagem</button>'}<button class="lk" data-a="desiste">Desistiu</button></div>${pu}</section>`},
+solo:()=>`<section class="pg"><button class="lk" data-a="ini" style="align-self:flex-start">Voltar</button><h2 style="font-size:72px">Um celular só</h2><p>Um personagem por vez, celular na testa. A turma dá detalhes até a pessoa descobrir e toca nos botões. Funciona sem internet.</p>${tempos(tempoOk(get('tempo2',0)))}${temas(solo.t)}<div class="fim"><button class="go" data-a="soloja">Começar</button></div></section>`,
+solofim:()=>{const[n,k]=solo.l.at(-1),c=solo.l.filter(x=>x[1]).length;return`<section class="pg"><h2 class="imenso" style="margin-top:auto">${k?'Acertou!':solo.tmp?'Acabou o tempo!':'Não foi!'}</h2><p style="font-size:24px">Era <b>${esc(n)}</b>.</p><p>Acertos até agora: <b>${c} de ${solo.l.length}</b></p><div class="fim" style="margin-bottom:auto"><button class="go" data-a="sprox">Próxima pessoa</button><button class="sec" data-a="solo">Mudar temas ou tempo</button><button class="lk" data-a="ini">Início</button></div></section>`}};
 let tela2='';
-const placar=()=>`<ul class="gente" aria-label="Placar">${S.p.map((p,i)=>`<li class="${on(p.id)?'':'off'}">${cracha(p.n,i)}<span>${esc(p.n)}</span><b style="padding-right:12px">${p.s}</b></li>`).join('')}</ul>`;
+const placar=()=>`<ul class="gente" aria-label="Placar">${S.p.map((p,i)=>`<li class="${on(p.id)?'':'off'}">${cracha(p.n,i)}<span>${esc(p.n)}</span><b style="padding-right:12px">${p.d==1&&!['lobby','fim'].includes(S.ph)?'✓ ':''}${p.s}</b></li>`).join('')}</ul>`;
 const qr=()=>{const q=qrcode(0,'M');q.addData(link());q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})};
 let ult='',ultT='';
 function desenha(){
@@ -241,9 +248,9 @@ function testa(){
     if(cobre&&['count','show'].includes(S.ph))h='<b>Este lado para cima</b><div class="n"><div class="d fit">Ponha na testa</div></div><div style="width:min(100%,520px)"><button class="go" data-a="descobre">Já está na testa, mostrar</button></div>';
     else if(S.ph=='count')h=cont();
     else if(S.ph=='show')h=`<b>${PER[v.c.m]}</b><div class="n"><div class="d fit">${esc(v.c.n)}</div></div><span></span>`;
-    else if(S.ph=='res'){c=S.ok?'ok':'no';h=`<span></span><div class="n"><div class="d fit">${S.ok?'Acertou!':'Pode baixar'}</div></div><b>${S.ok?'Mais um ponto. Pode baixar.':'Já já você descobre quem era.'}</b>`}
+    else if(S.ph=='res'){c=S.ok==1?'ok':'no';h=`<span></span><div class="n"><div class="d fit">${S.ok==1?'Acertou!':S.ok?'Pode baixar':'Passou a vez'}</div></div><b>${S.ok==1?'Pode baixar.':S.ok?'Já já você descobre quem era.':'Pode baixar. Seu personagem continua o mesmo.'}</b>`}
   }else if(tela=='solojogo'){if(solo.ph=='count')h=cont();else if(solo.ph=='fb'){c=solo.k?'ok':'no';h=`<span></span><div class="n"><div class="d fit">${solo.k?'Acertou!':'Passou'}</div></div><span></span>`}
-    else h=`<b>${PER[solo.c.m]} <span data-rel></span> <button class="lk" data-a="st">Trocar</button></b><div class="n"><div class="d fit">${esc(solo.c.n)}</div></div><div class="dois"><button data-a="sp">Desistiu</button><button class="go" data-a="sh">Acertou</button></div>`}
+    else h=`<b>${PER[solo.c.m]} ${tempoOk(get('tempo2',0))?'<span data-rel></span> ':''}<button class="lk" data-a="st">Trocar</button></b><div class="n"><div class="d fit">${esc(solo.c.n)}</div></div><div class="dois"><button data-a="sp">Desistiu</button><button class="go" data-a="sh">Acertou</button></div>`}
   if(h===ultT&&!tst.hidden==!!h)return;ultT=h;tst.hidden=!h;app.inert=!!h;tst.className=c;document.body.style.overflow=h?'hidden':'';if(h){tin.innerHTML=h;ajusta()}}
 const cont=()=>`<b>Este lado para cima, tela para a turma</b><div class="n"><div class="d" data-cont style="font-size:min(46vmin,260px)">3</div></div><span></span>`;
 function ajusta(){if(tst.hidden)return;const W=innerWidth,H=innerHeight,r=H>W&&W<900,w=r?H:W,h=r?W:H;tin.style.width=w+'px';tin.style.height=h+'px';tin.style.rotate=r?gira+'deg':'0deg';
@@ -254,7 +261,7 @@ let us=0;
 function relogio(){const sl=tela=='solojogo',e=sl?solo.fim:fimEm,s=Math.max(0,Math.ceil((e-Date.now())/1000)),ph=sl?solo.ph:S?.ph;
   document.querySelectorAll('[data-rel]').forEach(x=>{if(x.textContent!=s)x.textContent=s});const c=tin.querySelector('[data-cont]');if(c){const n=Math.min(3,Math.max(1,s));if(c.textContent!=n)c.textContent=n}
   if(s!=us){us=s;if(ph=='count'&&s>0&&s<4&&(sl||S.vez==ID))bip(520,.1);if(ph=='show'&&s<=5&&s>0)bip(880,.06,.08,0,'square')}}
-setInterval(()=>{relogio();if(tela=='solojogo'){const n=Date.now();if(solo.ph=='count'&&n>=solo.fim){solo.ph='show';solo.fim=n+tempoOk(get('tempo',120))*1000;solo.c=sorteia({t:solo.t,c:minhas()},solo.u,[]);testa()}else if(solo.ph=='show'&&n>=solo.fim)sm(0,1)}},150);
+setInterval(()=>{relogio();if(tela=='solojogo'){const n=Date.now();if(solo.ph=='count'&&n>=solo.fim){solo.ph='show';solo.fim=n+tempoOk(get('tempo2',0))*1000;solo.c=sorteia({t:solo.t,c:minhas()},solo.u,[]);testa()}else if(solo.ph=='show'&&tempoOk(get('tempo2',0))&&n>=solo.fim)sm(0,1)}},150);
 function sm(k,t=0){if(solo.ph!='show'||tela!='solojogo')return;solo.l.push([solo.c.n,k]);solo.ph='fim';solo.tmp=t;put('usadas',solo.u);k?sOk():sNo();if(k)festa();vib(k?[80,40,160]:300);acesa(0);tela='solofim';desenha()}
 
 /* ---------- toques ---------- */
@@ -263,14 +270,14 @@ const KIT={mix:PAD,cre:['gospel','biblia','igreja','cenabiblia','lugbiblia','lug
 const A={
  ini:()=>{erro='';codigo='';tela='ini';if(location.hash)history.replaceState(null,'',location.pathname);desenha()},como:()=>{tela='como';desenha()},
  criar:()=>{erro='';codigo='';tela2='criar';tela='nome';desenha();$('#nm').focus()},codigo:()=>{erro='';codigo='';tela2='codigo';tela='nome';desenha();(nome?$('#cd'):$('#nm')).focus()},
- voltar:()=>volta(get('sala')),sair:()=>caixa('Sair da sala?','Seus pontos desta partida se perdem.',[['sairja','Sair da sala'],['x','Ficar']]),sairja:()=>{A.x();sair()},x:()=>{$('dialog')?.remove()},
+ voltar:()=>volta(salvo()),sair:()=>caixa('Sair da sala?','Seus pontos desta partida se perdem.',[['sairja','Sair da sala'],['x','Ficar']]),sairja:()=>{A.x();sair()},x:()=>{$('dialog')?.remove()},
  convida:async()=>{const t=`Bora jogar Quem sou eu? Entra na sala ${codigo}:`;try{if(navigator.share)return await navigator.share({title:'Quem sou eu?',text:t,url:link()})}catch(e){if(e.name=='AbortError')return}try{await navigator.clipboard.writeText(t+' '+link());caixa('Link copiado','Cole no grupo da turma.',[['x','Pronto']])}catch{caixa('Link da sala',link(),[['x','Fechar']])}},
  qr:()=>{vendoQR=!vendoQR;desenha()},tira:v=>age('tira',{q:v}),tema:v=>{const l=atual(),n=l.includes(v)?l.filter(x=>x!=v):[...l,v];if(n.length)mudaT(n)},kit:v=>mudaT([...KIT[v]]),
  minhas:()=>{caixa('Tema de vocês','Um nome por linha: amigos, família, chefe... Dica opcional depois de uma barra: Vovó|Faz o melhor bolo',[['msalva','Salvar'],['msem','Não usar este tema']],`<textarea id="mt" rows="7">${esc(get('minhas',''))}</textarea>`)},
  msalva:()=>{put('minhas',$('#mt').value.slice(0,6000));A.x();const l=atual().filter(x=>x!='minhas');mudaT(minhas().length?[...l,'minhas']:l.length?l:PAD)},msem:()=>{A.x();const l=atual().filter(x=>x!='minhas');mudaT(l.length?l:PAD)},
- comeca:()=>age('comeca'),lobby:()=>age('sala'),pronto:()=>age('pronto'),hit:()=>age('hit'),pass:()=>age('pass'),troca:()=>age('troca'),volta:()=>age('volta'),pula:()=>age('pula'),assume,
+ comeca:()=>age('comeca'),outra:()=>age('outra',{rd:S.rd}),encerra:()=>age('encerra'),desiste:()=>age('desiste'),lobby:()=>age('sala'),pronto:()=>age('pronto'),hit:()=>age('hit'),pass:()=>age('pass'),troca:()=>age('troca'),volta:()=>age('volta'),pula:()=>age('pula'),assume,
  descobre:()=>{cobre=0;testa();relogio()},
- solo:()=>{solo={t:get('temas2',PAD),u:get('usadas',[]),l:[]};tela='solo';desenha()},soloja:()=>{solo.ph='count';solo.fim=Date.now()+3600;tela='solojogo';acesa(1);testa()},sprox:()=>A.soloja(),st:()=>{solo.c=sorteia({t:solo.t,c:minhas()},solo.u,[]);testa();relogio()},tempo:v=>{put('tempo',+v);if(tela=='sala'&&dono()){S.cfg={...S.cfg,s:+v};publica()}desenha()},sp:()=>sm(0),sh:()=>sm(1)
+ solo:()=>{solo={t:get('temas2',PAD),u:get('usadas',[]),l:[]};tela='solo';desenha()},soloja:()=>{solo.ph='count';solo.fim=Date.now()+3600;tela='solojogo';acesa(1);testa()},sprox:()=>A.soloja(),st:()=>{solo.c=sorteia({t:solo.t,c:minhas()},solo.u,[]);testa();relogio()},tempo:v=>{put('tempo2',+v);if(tela=='sala'&&dono()){S.cfg={...S.cfg,s:+v};publica()}desenha()},sp:()=>sm(0),sh:()=>sm(1)
 };
 TL.solojogo=()=>'<section class="pg"></section>';
 function caixa(t,p,b,x=''){A.x();const d=document.createElement('dialog');d.innerHTML=`<h2 style="font-size:46px">${esc(t)}</h2><p style="margin:10px 0 16px;overflow-wrap:anywhere">${esc(p)}</p>${x}<div style="display:grid;gap:10px;margin-top:14px">${b.map(([a,n],i)=>`<button data-a="${a}" class="${i?'sec':'go'}" ${i?'style="box-shadow:inset 0 0 0 3px var(--n)"':''}>${n}</button>`).join('')}</div>`;d.style.cssText='border:0;padding:22px;width:min(92vw,440px);background:var(--cal);color:var(--n);border-radius:0 0 48px 0';if(x)setTimeout(()=>{const m=$('#mt');if(m)m.style.boxShadow='inset 0 0 0 3px var(--n)'});d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal()}
@@ -283,7 +290,7 @@ async function volta(s){S=s.s;cobre=S.vez==ID&&['count','show'].includes(S.ph)?1
 /* pacote particular da turma: cifrado no site, abre com o código do link */
 async function turma(c){try{const te=new TextEncoder(),b=new Uint8Array(await(await fetch('turma.enc')).arrayBuffer()),k=await crypto.subtle.importKey('raw',te.encode(c),'PBKDF2',false,['deriveKey']),
   y=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b.slice(0,16),iterations:310000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt']);put('minhas',new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},y,b.slice(28))));put('temas2',[...new Set([...get('temas2',PAD),'minhas'])]);caixa('Tema de vocês pronto','As cartas da turma já estão neste celular. Crie a sala por ele.',[['x','Bora']])}catch{}}
-function rota(){const h=location.hash.slice(1),t=h.match(/^turma=([\w-]+)$/),s=get('sala'),v=s&&Date.now()-s.em<144e5;
+function rota(){const h=location.hash.slice(1),t=h.match(/^turma=([\w-]+)$/),s=salvo(),v=s&&Date.now()-s.em<144e5;
   if(t){history.replaceState(null,'',location.pathname);turma(t[1])}
   else if(/^[A-Za-z]{5}$/.test(h)){const c=h.toUpperCase();if(rede&&codigo==c)return;if(v&&s.c==c)return volta(s);if(rede)sair();codigo=c;tela2='codigo';tela='nome'}
   desenha()}
