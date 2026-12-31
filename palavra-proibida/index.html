@@ -120,7 +120,7 @@ const CAPA=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 300" role="
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('ppb-'+k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem('ppb-'+k,JSON.stringify(v))}catch{}};
-const TEMPO=60000,PULOS=3,MAX=10,LET='ABCDEFGHJKLMNPRSTUVXZ',DIA=144e5;
+const TEMPO=60000,PULOS=3,META=5,MAX=10,LET='ABCDEFGHJKLMNPRSTUVXZ',DIA=144e5;
 const rid=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>LET[x%LET.length]).join('');
 const IDOK=x=>typeof x=='string'&&/^[A-Z]{10}$/.test(x);
 const ID=(x=>IDOK(x)?x:(x=rid(10),put('id',x),x))(get('id'));
@@ -142,7 +142,8 @@ function festa(){$('.cf')?.remove();const c=document.createElement('div');c.clas
 /* ---------- estado: o anfitrião decide, todos guardam uma cópia ---------- */
 const P=id=>S?.p.find(x=>x.id==id),eu=()=>P(ID),local=()=>!!S?.loc,dono=()=>S?.host==ID,on=id=>local()||id==ID||Date.now()-(visto[id]||0)<11000;
 const FS=['lobby','antes','joga','conf','res','fim'];
-const limpa=o=>Array.isArray(o.p)&&o.p.length<20&&IDOK(o.host)&&Array.isArray(o.ack)&&Array.isArray(o.used)&&Array.isArray(o.t)&&FS.includes(o.ph)&&[o.e,o.q,o.tn,o.cn,o.sk].every(Number.isFinite)&&o.p.every(p=>IDOK(p.id)&&typeof p.n=='string')&&Array.isArray(o.tm)&&o.tm.length<9&&o.tm.every(t=>Array.isArray(t)&&t.every(IDOK))&&Array.isArray(o.sc)&&o.sc.every(Number.isFinite)&&Array.isArray(o.it)&&o.it.every(x=>typeof x.w=='string'&&[1,0,-1].includes(x.r))&&(!o.c||typeof o.c.w=='string'&&Array.isArray(o.c.p))&&(o.v==null||o.tm[o.v])&&[o.fora,o.gi,o.fz].every(Array.isArray)&&(o.ph=='lobby'||Number.isFinite(o.lim))&&(!['antes','joga','conf','res'].includes(o.ph)||Number.isInteger(o.v)&&!!o.tm[o.v])&&(!['joga','conf'].includes(o.ph)||!!o.c);
+const CT=c=>typeof c?.w=='string'&&Array.isArray(c.p);
+const limpa=o=>Array.isArray(o.p)&&o.p.length<20&&IDOK(o.host)&&Array.isArray(o.ack)&&Array.isArray(o.used)&&Array.isArray(o.t)&&FS.includes(o.ph)&&[o.e,o.q,o.tn,o.cn,o.sk].every(Number.isFinite)&&o.p.every(p=>IDOK(p.id)&&typeof p.n=='string')&&Array.isArray(o.tm)&&o.tm.length<9&&o.tm.every(t=>Array.isArray(t)&&t.every(IDOK))&&Array.isArray(o.sc)&&o.sc.every(Number.isFinite)&&Array.isArray(o.it)&&o.it.every(x=>typeof x.w=='string'&&[1,0,-1].includes(x.r))&&(!o.c||CT(o.c))&&Array.isArray(o.hr)&&o.hr.every(CT)&&o.it.every(x=>CT(x.c))&&(o.v==null||o.tm[o.v])&&[o.fora,o.gi,o.fz].every(Array.isArray)&&(o.ph=='lobby'||Number.isFinite(o.lim))&&(!['antes','joga','conf','res'].includes(o.ph)||Number.isInteger(o.v)&&!!o.tm[o.v])&&(!['joga','conf'].includes(o.ph)||!!o.c);
 const salvo=k=>{const x=get(k);try{return x?.s&&limpa(x.s)&&(k=='local'?x.s.loc:/^[A-Z]{5}$/.test(x.c))?x:null}catch{return null}};
 const nova=(a,b)=>!b||a.e>b.e||(a.e==b.e&&(a.q>b.q||(a.q==b.q&&a.host>b.host)));
 const guarda=()=>{if(!S)return;if(local())put('local',{s:{...S,left:S.ph=='joga'?Math.max(0,fimEm-Date.now()):S.left},em:Date.now()});else put('sala',{c:codigo,s:S.host[0]=='?'?{...S,host:ID}:S,em:Date.now()})};
@@ -153,18 +154,25 @@ const nomeLivre=(n,id)=>{n=n.trim().slice(0,14)||'Jogador';let r=n,i=2;while(S.p
 /* duplas: 4 a 10 pessoas; quem sobra forma um trio */
 function duplas(l){const n=l.length,k=Math.max(1,Math.min(4,n>>1)),r=[];let i=0;for(let j=0;j<k;j++){const q=Math.floor(n/k)+(j>=k-n%k?1:0);r.push(l.slice(i,i+q));i+=q}return r}
 const vivos=()=>S.tm.map((t,i)=>i).filter(i=>S.tm[i].length>1),TI=id=>S.tm.findIndex(t=>t.includes(id));
-const pts=i=>S.sc[i]+(i==S.v&&S.ph!='fim'?S.it.reduce((a,x)=>a+x.r,0):0);
+const certas=()=>S.it.filter(x=>x.r>0).length;
+/* próxima dupla a jogar, e quem dela dará a dica: essa pessoa fiscaliza; o parceiro não vê a carta, porque o que sobrar passa para ele */
+function prox(){const v=vivos(),f=S.fz.map((x,i)=>x+(i==S.v?1:0)),m=Math.min(...v.map(i=>f[i]));if(!v.length||m>=S.lim)return null;const o=S.tm.map((_,k)=>(S.v+1+k)%S.tm.length),i=o.find(i=>v.includes(i)&&f[i]==m);return i==null||i==S.v?null:i}
+const proxDz=()=>{const i=prox();return i==null?null:S.tm[i][(S.gi[i]||0)%S.tm[i].length]};
+const semVer=id=>{const i=prox();return i!=null&&S.tm[i].includes(id)&&id!=proxDz()};
+const passa=x=>x.r<=0&&!x.c?.h&&prox()!=null;
+const pts=i=>S.sc[i]+(i==S.v&&S.ph!='fim'?certas():0);
 function comecaVez(i){const t=S.tm[i];S.v=i;S.tn++;S.it=[];S.sk=0;S.un=null;S.c=null;S.dz=t[(S.gi[i]||0)%t.length];S.left=TEMPO;S.ph='antes'}
-function proximaVez(){S.un=null;const v=vivos();if(v.length<2)return paraSala();
+function proximaVez(hr=[]){S.hr=hr;S.un=null;const v=vivos();if(v.length<2)return paraSala();
   const m=Math.min(...v.map(i=>S.fz[i]));if(m>=S.lim){S.v=null;S.c=null;S.ph='fim';return}
   const o=S.tm.map((_,k)=>((S.v??-1)+1+k)%S.tm.length);comecaVez(o.find(i=>v.includes(i)&&S.fz[i]==m))}
-function paraSala(){S.ph='lobby';S.v=null;S.c=null;S.it=[];S.un=null;S.tm=[]}
-function carta(){S.c=sorteia();S.cn++}
-function marca(r,k){S.un={c:S.c,k};S.unAt=Date.now()+5000;S.it.push({w:S.c.w,r});carta()}
+function paraSala(){S.ph='lobby';S.v=null;S.c=null;S.it=[];S.hr=[];S.un=null;S.tm=[]}
+function carta(){S.c=S.hr.length?S.hr.shift():sorteia();S.cn++}
+function termina(mot){S.mot=mot;S.ph='res';S.un=null;if(mot=='tempo'&&S.c)S.it.push({w:S.c.w,r:0,c:S.c,ar:1});S.c=null}
+function marca(r,k){S.un={c:S.c,k};S.unAt=Date.now()+5000;S.it.push({w:S.c.w,r,c:S.c});if(r<0)termina('proib');else if(certas()>=META)termina('cinco');else carta()}
 const roda=()=>{fimEm=Date.now()+S.left;S.ph='joga'};
 const para=()=>{S.left=Math.max(0,fimEm-Date.now())};
 function saiu(id){const i=S.p.findIndex(x=>x.id==id);if(i<0)return;S.p.splice(i,1);const t=TI(id);if(t<0)return;S.tm[t]=S.tm[t].filter(x=>x!=id);
-  if(['lobby','fim'].includes(S.ph))return;if(S.ph=='res'&&S.v==t&&S.tm[t].length<2){S.sc[t]+=S.it.reduce((a,x)=>a+x.r,0);S.fz[t]++;S.it=[]}if(vivos().length<2)return paraSala();if(S.v==t){if(S.tm[t].length<2)proximaVez();else if(S.dz==id&&S.ph!='res')comecaVez(t)}}
+  if(['lobby','fim'].includes(S.ph))return;if(S.ph=='res'&&S.v==t&&S.tm[t].length<2){S.sc[t]+=certas();S.fz[t]++;S.it=[]}if(vivos().length<2)return paraSala();if(S.v==t){if(S.tm[t].length<2)proximaVez();else if(S.dz==id&&S.ph!='res')comecaVez(t)}}
 function aplica(m){
   if(!dono()||S.ack.includes(m.k))return;S.ack.push(m.k);if(S.ack.length>50)S.ack.shift();
   visto[m.id]=Date.now();const p=P(m.id),L=local(),dz=m.id==S.dz,adv=L||(p&&S.v!=null&&!S.tm[S.v]?.includes(m.id)),vez=m.tn==S.tn,car=vez&&m.cn==S.cn,h=m.id==S.host;
@@ -181,18 +189,19 @@ function aplica(m){
     case'pronto':if(vez&&(dz||L)&&S.ph=='antes'){S.left=TEMPO;carta();roda()}break;
     case'ok':if(car&&(dz||L)&&S.ph=='joga')marca(1,'ok');break;
     case'pula':if(car&&(dz||L)&&S.ph=='joga'&&S.sk<PULOS){S.sk++;marca(0,'pula')}break;
-    case'proib':if(car&&adv&&S.ph=='joga'){if(L)marca(-1,'no');else{para();S.ph='conf';S.un=null;S.qm=m.id}}break;
-    case'sim':if(car&&adv&&S.ph=='conf'){marca(-1,'no');roda()}break;
+    case'proib':if(car&&adv&&S.ph=='joga'){para();if(L)marca(-1,'no');else{S.ph='conf';S.un=null;S.qm=m.id}}break;
+    case'sim':if(car&&adv&&S.ph=='conf')marca(-1,'no');break;
+    case'engano':if(vez&&adv&&S.ph=='res'&&S.mot=='proib'&&S.it.at(-1)?.r<0){S.c=S.it.pop().c;S.cn++;S.left=Math.max(3000,S.left);roda()}break;
     case'nao':if(car&&adv&&S.ph=='conf')roda();break;
-    case'desfaz':if(vez&&S.un&&S.ph=='joga'&&(L||(S.un.k=='no'?adv:dz))){if(S.un.k=='pula')S.sk--;S.it.pop();S.c=S.un.c;S.cn++;S.un=null}break;
-    case'corrige':if(vez&&S.ph=='res'&&p&&S.it[m.q]?.r===m.r){const x=S.it[m.q];x.r=x.r==1?0:x.r==0?-1:1}break;
-    case'segue':if(vez&&S.ph=='res'&&(p||L)){S.sc[S.v]+=S.it.reduce((a,x)=>a+x.r,0);S.fz[S.v]++;S.gi[S.v]=(S.gi[S.v]||0)+1;S.it=[];proximaVez()}break;
+    case'desfaz':if(vez&&S.un&&S.ph=='joga'&&(L||(S.un.k=='no'?adv:dz))){if(S.un.k=='pula')S.sk--;S.it.pop();if(S.c?.h)S.hr.unshift(S.c);S.c=S.un.c;S.cn++;S.un=null}break;
+    case'corrige':if(vez&&S.ph=='res'&&p&&S.it[m.q]?.r===m.r){const x=S.it[m.q];x.r=x.r==1?0:1}break;
+    case'segue':if(vez&&S.ph=='res'&&(p||L)){const hr=S.it.filter(passa).map(x=>({w:x.c.w,p:x.c.p,h:1}));S.sc[S.v]+=certas();S.fz[S.v]++;S.gi[S.v]=(S.gi[S.v]||0)+1;S.it=[];proximaVez(hr)}break;
     case'refaz':if(vez&&p&&['antes','joga','conf'].includes(S.ph)){S.gi[S.v]=(S.gi[S.v]||0)+1;comecaVez(S.v)}break;
   }
   if(!L&&S.p.length<4&&!['lobby','fim'].includes(S.ph))paraSala();
   const a=ant0;ant0=foto();sinais(a);publica()}
 let ant0=null;const foto=()=>({ph:S.ph,tn:S.tn,cn:S.cn,it:S.it.length});
-setInterval(()=>{if(!dono())return;const n=Date.now();if(S.ph=='joga'&&n>=fimEm){S.left=0;S.ph='res';S.un=null;S.resto=S.c?.w;S.c=null;const a=ant0;ant0=foto();sinais(a);publica()}else if(S.un&&n>=S.unAt){S.un=null;publica()}},120);
+setInterval(()=>{if(!dono())return;const n=Date.now();if(S.ph=='joga'&&n>=fimEm){S.left=0;termina('tempo');const a=ant0;ant0=foto();sinais(a);publica()}else if(S.un&&n>=S.unAt){S.un=null;publica()}},120);
 function recebe(k,o){
   if(!rede||!o||typeof o!='object')return;
   if(k=='a'&&dono())aplica(o);else if(k=='p'&&IDOK(o.id))visto[o.id]=Date.now();
@@ -206,13 +215,13 @@ function sinais(a){if(S.cn!=a?.cn)cnEm=Date.now();if(!a||(a.ph==S.ph&&a.tn==S.tn
   if(S.ph=='antes'&&a.tn!=S.tn&&S.dz==ID&&!local()){vib([120,60,120]);bip(784,.2);bip(1047,.3,.2,.16)}
   if(S.ph=='joga'&&a.tn==S.tn&&S.it.length>a.it){const r=S.it.at(-1).r;r>0?sOk():r<0?sNo():bip(320,.1);vib(r<0?200:40)}
   if(S.ph=='conf'&&a.ph!='conf'){bip(240,.25,.25,0,'square');vib(150)}
-  if(S.ph=='res'&&a.ph!='res'){sNo();vib([200,80,300])}
+  if(S.ph=='res'&&a.ph!='res'){if(S.mot=='cinco'){sFim();festa()}else sNo();vib([200,80,300])}
   if(S.ph=='fim'&&a.ph!='fim'){sFim();festa()}}
 const oi=()=>rede?.send('p',{id:ID});
 async function conecta(c){codigo=c;visto={};fila=[];const r=await abrirSala(c,{msg:recebe,change:()=>desenha(),ready:()=>{oi();if(dono())rede?.send('s',S,1);else if(S&&!eu()&&nome)age('entra',{n:nome})}});
   if(codigo!=c){r.stop();return}rede=r;entrou=mudo=Date.now();acesa(1)}
 setInterval(()=>{if(!rede)return;oi();if(!rede.vivo)mudo=Date.now();if(dono()){if(S.ph=='joga')S.left=Math.max(0,fimEm-Date.now());guarda();rede.send('s',S,1)}desenha()},3500);
-const vazio=()=>({e:1,q:1,host:ID,ph:'lobby',p:[],tm:[],sc:[],fz:[],gi:[],it:[],t:limpaT(get('temas')),used:(x=>Array.isArray(x)?x:[])(get('usadas')),ack:[],fora:[],tn:0,cn:0,sk:0,v:null,c:null,un:null,left:0});
+const vazio=()=>({e:1,q:1,host:ID,ph:'lobby',p:[],tm:[],sc:[],fz:[],gi:[],it:[],hr:[],mot:'',t:limpaT(get('temas')),used:(x=>Array.isArray(x)?x:[])(get('usadas')),ack:[],fora:[],tn:0,cn:0,sk:0,v:null,c:null,un:null,left:0});
 async function criar(){S=vazio();S.p=[{id:ID,n:nome}];ant0=foto();tela='jogo';vendoT=0;const c=rid(5);history.replaceState(null,'','#'+c);desenha();await conecta(c);if(S)publica()}
 async function entrar(c){S=null;ant0=null;tela='jogo';history.replaceState(null,'','#'+c);desenha();await conecta(c);desenha()}
 function sair(quieto,msg=''){if(S?.used)put('usadas',S.used);if(rede){if(!quieto&&S){if(dono()&&S.p.length<2)rede.clear();else if(dono())aplica({a:'sai',id:ID,k:rid(8),tn:S.tn});else rede.send('a',{a:'sai',id:ID,k:rid(8),tn:S.tn})}rede.stop()}
@@ -231,7 +240,7 @@ const link=()=>location.origin+location.pathname+'#'+codigo;
 const topo=t=>`<div class="linha"><b>${t}</b><button class="lk" data-a="sair">Sair</button></div>`;
 const placar=(b=S.v)=>`<ul class="pl">${S.tm.map((_,i)=>i).filter(i=>S.tm[i].length).map(i=>`<li class="${i==b?'um':''}"><span>${TN(i)}</span><span class="d">${pts(i)}</span></li>`).join('')}</ul>`;
 const carton=oc=>`<div class="carta${oc?' oc':''}"${oc?' aria-label="Carta escondida"':''}><div class="palavra d">${oc?'psiu':esc(S.c.w)}</div><ul class="proib">${S.c.p.map(x=>`<li>${oc?'psiu':esc(x)}</li>`).join('')}</ul></div>`;
-const barra=()=>`<div class="bar"><span class="d" data-rel></span><span>${S.it.filter(x=>x.r>0).length} ${S.it.filter(x=>x.r>0).length==1?'certa':'certas'}</span><button class="lk" data-a="sair">Sair</button></div>`;
+const barra=()=>`<div class="bar"><span class="d" data-rel></span><span>${certas()} de ${META}</span><button class="lk" data-a="sair">Sair</button></div>`;
 const temas=l=>`<div class="kit"><button data-a="kit" data-v="tudo">Marcar todos</button><button data-a="kit" data-v="cre">Só mundo evangélico</button></div><div class="tem">${TEMAS.map(t=>`<button data-a="tema" data-v="${t.k}" aria-pressed="${l.includes(t.k)}">${t.n}</button>`).join('')}</div>`;
 const soma=l=>TEMAS.filter(t=>l.includes(t.k)).reduce((a,t)=>a+t.t.length,0);
 const ultima=()=>{const l=S.un?S.it.slice(0,-1):S.it,x=l.at(-1);return x?.r==1?`<p style="font-size:20px;color:var(--men)">Já acertaram: <b>${esc(x.w)}</b></p>`:''};
@@ -241,7 +250,7 @@ ini(){const s=salvo('sala'),v=s&&Date.now()-s.em<DIA&&s,l=salvo('local'),w=l?.s&
   return`<section class="pg capa">${CAPA}<h1>Palavra<br><span class="tarja">proibida</span></h1><p>Faça sua dupla acertar sem dizer as 5 proibidas.</p>${erro?`<p class="av" role="alert">${esc(erro)}</p>`:''}
   <div class="fim">${v?`<button class="fita go" data-a="voltar">Voltar para a sala ${esc(v.c)}</button>`:w?'<button class="fita go" data-a="voltarl">Continuar a partida</button>':''}<button class="fita ${v||w?'':'go'}" data-a="criar">Criar sala</button><button class="fita" data-a="codigo">Entrar com código</button><div class="linha"><button class="lk" data-a="umso">Um celular só</button><button class="lk" data-a="como">Como joga</button></div><p class="jogos">Outros jogos: <a href="../">Eu Duvido!</a> <a href="../quem-sou-eu/">Quem sou eu?</a></p></div></section>`},
 como:()=>`<section class="pg"><h2 class="imenso">Como joga</h2><div class="carta"><div class="palavra d">Praia</div><ul class="proib">${['areia','mar','sol','onda','litoral'].map(x=>`<li>${x}</li>`).join('')}</ul></div>
-  <p><b>Quem dá a dica</b> vê a palavra e as 5 proibidas. Fala o que quiser, menos elas, até a dupla acertar. São 60 segundos: quanto mais cartas, melhor.</p><p><b>Os adversários</b> veem a carta e fiscalizam. Falou proibida? Eles tocam no botão e a dupla perde 1 ponto.</p><p>${REGRA}</p><div class="fim"><button class="fita go" data-a="ini">Entendi</button></div></section>`,
+  <p><b>Quem dá a dica</b> vê a palavra e as 5 proibidas. Fala o que quiser, menos elas, até a dupla acertar. São 60 segundos para acertar até 5 palavras.</p><p><b>Os adversários</b> veem a carta e fiscalizam. Falou proibida? Eles tocam no botão e a vez acaba na hora.</p><p><b>Errou, passou:</b> o que uma dupla não acertar passa para a próxima, que começa por essas palavras.</p><p>${REGRA}</p><div class="fim"><button class="fita go" data-a="ini">Entendi</button></div></section>`,
 nome:()=>`<section class="pg"><button class="lk" data-a="ini" style="align-self:flex-start">Voltar</button><h2 class="aj" style="font-size:40px">${codigo?'Entrar na sala '+esc(codigo):tela2=='codigo'?'Entrar na sala':'Criar sala'}</h2><form style="display:grid;gap:16px"><label>Seu nome<input id="nm" maxlength="14" autocomplete="given-name" value="${esc(nome)}"></label>${tela2=='codigo'&&!codigo?'<label>Código<input id="cd" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" style="font:400 34px Dela;letter-spacing:.14em;text-transform:uppercase"></label>':''}${erro?`<p class="av" role="alert">${esc(erro)}</p>`:''}<button class="fita go">${tela2=='codigo'?'Entrar':'Criar sala'}</button></form></section>`,
 umso:()=>`<section class="pg"><button class="lk" data-a="ini" style="align-self:flex-start">Voltar</button><h2 style="font-size:38px">Um celular só</h2><p>Escreva os nomes na ordem das duplas. Funciona sem internet.</p>${duplas(nl.map((_,i)=>i)).map((d,j)=>`<div class="dp"><b>${d.length>2?'Trio':'Dupla'} ${j+1}</b><div>${d.map(i=>`<input data-i="${i}" id="u${i}" maxlength="14" autocomplete="off" placeholder="Nome" aria-label="Nome ${i+1}" value="${esc(nl[i])}">`).join('')}</div></div>`).join('')}
   <div class="linha">${nl.length>4?'<button class="lk" data-a="menos">Tirar uma pessoa</button>':'<span></span>'}${nl.length<MAX?'<button class="lk" data-a="mais">Mais uma pessoa</button>':''}</div><button class="lk" data-a="vt">${vendoT?'Esconder temas':'Escolher temas'}</button>${vendoT?temas(limpaT(get('temas'))):''}${erro?`<p class="av" role="alert">${esc(erro)}</p>`:''}<div class="fim"><button class="fita go" data-a="lcomeca">Começar</button></div></section>`,
@@ -256,13 +265,15 @@ jogo(){
   if(S.ph=='fim'){const o=S.tm.map((_,i)=>i).filter(i=>S.tm[i].length).sort((a,b)=>S.sc[b]-S.sc[a]),mx=S.sc[o[0]],w=o.filter(i=>S.sc[i]==mx);
     return`<section class="pg">${topo('Placar final')}${av}<div class="meio"><h2 class="imenso">${w.length!=1?'Empatou!':TN(w[0])+(S.tm[w[0]].length>1?' venceram!':' venceu!')}</h2><ul class="pl">${o.map(i=>`<li class="${S.sc[i]==mx?'um':''}"><span>${TN(i)}</span><span class="d">${S.sc[i]}</span></li>`).join('')}</ul></div><div class="fim">${dono()?`<button class="fita go" data-a="comeca">Jogar de novo</button><button class="fita" data-a="${local()?'lnomes':'sala'}">Trocar duplas</button>`:`<p><b>Esperando ${N(S.host)} começar outra.</b></p>`}</div></section>`}
   const L=local(),dz=S.dz==ID&&!L,meu=S.tm[S.v]?.includes(ID)&&!L,vz=`Rodada ${Math.min(S.lim,S.fz[S.v]+1)} de ${S.lim}`,off=!on(S.dz)&&Date.now()-mudo>11000,re=off?`<p class="av">O celular de ${N(S.dz)} saiu da sala.</p><button class="fita" data-a="refaz">Passar a dica para outra pessoa</button>`:'',O=esc(outros()),um=S.tm[S.v].length<3;
-  if(S.ph=='antes')return`<section class="pg">${topo(vz)}${av}<div class="meio">${L?`<p>Passe o celular para</p><h2 class="imenso">${N(S.dz)}</h2><p style="font-size:20px"><b>${O}</b> adivinha${um?'':'m'} e não pode${um?'':'m'} olhar. Um adversário fica ao lado, fiscalizando.</p>`:
-    dz?`<h2 class="imenso">Sua vez de dar a dica!</h2><p style="font-size:20px">Quem adivinha: <b>${O}</b>.</p><p>${REGRA}</p>`:meu?`<h2 class="imenso">Você adivinha!</h2><p style="font-size:20px"><b>${N(S.dz)}</b> dá a dica. Escute e chute.</p><p class="av">Não olhe os outros celulares!</p>`:`<h2 class="imenso aj">Vez de ${TN(S.v)}</h2><p style="font-size:20px"><b>${N(S.dz)}</b> dá a dica. Você fiscaliza: vai ver a carta e as proibidas.</p>`}</div>${re}${placar()}${dz||L?'<div class="fim"><button class="fita go" data-a="pronto">Começar os 60 segundos</button></div>':''}</section>`;
-  if(S.ph=='res'){const t=S.it.reduce((a,x)=>a+x.r,0);return`<section class="pg">${topo(vz)}${av}<p style="margin-top:auto"><b>Tempo! ${TN(S.v)}</b></p><h2 style="font-size:92px;line-height:.95">${t>0?'+':''}${t}</h2>${S.it.length?`<div class="its">${S.it.map((x,i)=>`<button data-a="corrige" data-v="${i}" data-r="${x.r}"><span>${esc(x.w)}</span><span>${x.r>0?'Acertou':x.r<0?'Proibida':'Pulou'}</span></button>`).join('')}</div><p>Marcou errado? Toque na carta.</p>`:''}${S.resto?`<p>Ficou no ar: <b>${esc(S.resto)}</b></p>`:''}${placar()}<div class="fim"><button class="fita go" data-a="segue">Próxima vez</button></div></section>`}
+  const nh=S.hr.length,herda=S.ph=='antes'&&nh?`<p class="av">Vocês começam com ${nh==1?'1 palavra':nh+' palavras'} que a outra dupla não acertou.</p>`:'';
+  if(S.ph=='antes')return`<section class="pg">${topo(vz)}${av}<div class="meio">${L?`<p>Passe o celular para</p><h2 class="imenso">${N(S.dz)}</h2><p style="font-size:20px"><b>${O}</b> adivinha${um?'':'m'} e não pode${um?'':'m'} olhar. ${proxDz()?`<b>${N(proxDz())}</b> fica ao lado, fiscalizando.`:'Um adversário fica ao lado, fiscalizando.'}</p>${herda}${prox()!=null?(l=>`<p><b>${esc(junta(l.map(id=>P(id).n)))}</b> também não olha${l.length>1?'m':''}, porque ${l.length>1?'vão':'vai'} adivinhar o que sobrar.</p>`)(S.tm[prox()].filter(x=>x!=proxDz())):''}`:
+    dz?`<h2 class="imenso">Sua vez de dar a dica!</h2><p style="font-size:20px">Quem adivinha: <b>${O}</b>.</p>${herda}<p>${REGRA}</p>`:meu?`<h2 class="imenso">Você adivinha!</h2><p style="font-size:20px"><b>${N(S.dz)}</b> dá a dica. Escute e chute.</p>${herda}<p class="av">Não olhe os outros celulares!</p>`:semVer(ID)?`<h2 class="imenso aj">Vez de ${TN(S.v)}</h2><p style="font-size:20px">Só escute. O que eles não acertarem passa para vocês, e é você quem adivinha.</p><p class="av">Não olhe os outros celulares!</p>`:`<h2 class="imenso aj">Vez de ${TN(S.v)}</h2><p style="font-size:20px"><b>${N(S.dz)}</b> dá a dica. Você fiscaliza: vai ver a carta e as proibidas.</p>`}</div>${re}${placar()}${dz||L?'<div class="fim"><button class="fita go" data-a="pronto">Começar os 60 segundos</button></div>':''}</section>`;
+  if(S.ph=='res'){const t=certas(),np=S.it.filter(passa).length,px=prox(),adv=L||!meu;return`<section class="pg">${topo(vz)}${av}<h2 class="aj" style="font-size:38px;margin-top:auto">${S.mot=='cinco'?'Cinco de cinco!':S.mot=='proib'?'Falou proibida!':'Tempo!'}</h2><p style="font-size:20px"><b>${TN(S.v)}</b>: ${t} de ${META}</p>${S.it.length?`<div class="its">${S.it.map((x,i)=>`<button data-a="corrige" data-v="${i}" data-r="${x.r}"><span>${passa(x)?'Palavra escondida':esc(x.w)}</span><span>${x.r>0?'Acertou':x.r<0?'Proibida':x.ar?'Sem tempo':'Pulou'}</span></button>`).join('')}</div>`:''}${np?`<p class="av">${np==1?'1 palavra passa':np+' palavras passam'} para ${TN(px)}. Não contem quais são!</p>`:''}<p>Marcou errado? Toque na palavra.</p>${S.mot=='proib'&&adv&&S.it.at(-1)?.r<0?'<button class="lk" data-a="engano">Foi engano: voltar para a carta</button>':''}${placar()}<div class="fim"><button class="fita go" data-a="segue">${px==null?'Ver o placar final':'Próxima dupla'}</button></div></section>`}
   const conf=S.ph=='conf',des=k=>S.un&&(L||(k=='no')==(S.un.k=='no'));
   if(L||dz)return`<section class="pg">${barra()}${av}${conf?`${carton(1)}<h2 style="font-size:32px;text-align:center">Estão conferindo...</h2><p style="text-align:center">O relógio parou.</p>`:`${carton()}<div class="fim"><button class="fita go" data-a="ok">Acertou</button>${L?`<div class="dois"><button class="fita" data-a="proib" style="background:var(--pic);color:#fff">Falou proibida!</button><button class="fita" data-a="pula" ${S.sk<PULOS?'':'disabled'}>Pular (${PULOS-S.sk})</button></div><button class="lk" data-a="desfaz" ${des()?'':'disabled'}>Desfazer</button>`:`<div class="dois"><button class="fita" data-a="pula" ${S.sk<PULOS?'':'disabled'}>Pular (${PULOS-S.sk})</button><button class="fita" data-a="desfaz" ${des('ok')?'':'disabled'}>Desfazer</button></div>`}</div>`}</section>`;
   if(meu)return`<section class="pg">${barra()}${av}<div class="meio"><h2 class="imenso">${conf?'Estão conferindo...':'Escute e chute!'}</h2><p style="font-size:20px">${conf?'O relógio parou. Um adversário ouviu palavra proibida.':`<b>${N(S.dz)}</b> está dando a dica. Fale tudo o que vier à cabeça.`}</p>${ultima()}<p class="av">Não olhe os outros celulares!</p></div>${re}${placar()}</section>`;
-  return`<section class="pg">${barra()}${av}${carton()}${re}<div class="fim">${conf?`<h2 style="font-size:30px;text-align:center">Falou mesmo?</h2><div class="dois"><button class="fita" data-a="nao">Não, voltar</button><button class="fita go" data-a="sim">Sim, −1</button></div>`:`<p style="text-align:center"><b>${N(S.dz)}</b> está falando. Fique de ouvido!</p><button class="fita go den" data-a="proib" data-tr>Falou proibida!</button>${des('no')?'<button class="lk" data-a="desfaz">Desfazer</button>':''}`}</div></section>`}
+  if(semVer(ID))return`<section class="pg">${barra()}${av}<div class="meio"><h2 class="imenso">${conf?'Estão conferindo...':'Só escute!'}</h2><p style="font-size:20px">O que <b>${TN(S.v)}</b> não acertar passa para vocês, e é você quem adivinha.</p>${ultima()}<p class="av">Não olhe os outros celulares!</p></div>${re}${placar()}</section>`;
+  return`<section class="pg">${barra()}${av}${carton()}${re}<div class="fim">${conf?`<h2 style="font-size:30px;text-align:center">Falou mesmo?</h2><div class="dois"><button class="fita" data-a="nao">Não, voltar</button><button class="fita go" data-a="sim">Sim, falou</button></div>`:`<p style="text-align:center"><b>${N(S.dz)}</b> está falando. Fique de ouvido!</p><button class="fita go den" data-a="proib" data-tr>Falou proibida!</button>${des('no')?'<button class="lk" data-a="desfaz">Desfazer</button>':''}`}</div></section>`}
 };
 const qr=()=>{const q=qrcode(0,'M');q.addData(link());q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})};
 let ult='',vis='';
@@ -289,7 +300,7 @@ const A={
  lcomeca(){const n=nl.map(x=>x.trim());if(n.some(x=>!x)){erro='Escreva o nome de todo mundo.';return desenha()}if(new Set(n.map(x=>x.toLowerCase())).size<n.length){erro='Tem nome repetido.';return desenha()}erro='';put('nomes',nl);S=vazio();S.loc=1;S.p=n.map((x,i)=>({id:i?rid(10):ID,n:x}));ant0=foto();tela='jogo';acesa(1);age('comeca')},
  proib(){if(Date.now()-cnEm>850||local())age('proib')},corrige:v=>age('corrige',{q:+v,r:S.it[+v]?.r})
 };
-for(const a of['sorteia','comeca','sala','pronto','ok','pula','sim','nao','desfaz','segue','refaz'])A[a]=()=>age(a);
+for(const a of['engano','sorteia','comeca','sala','pronto','ok','pula','sim','nao','desfaz','segue','refaz'])A[a]=()=>age(a);
 let tU=0;document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;if(app.contains(b)&&Date.now()-(desenha.em||0)<350)return;if(['ok','pula'].includes(a)||a=='proib'&&local()){if(Date.now()-tU<450)return;tU=Date.now()}A[a]?.(b.dataset.v)});
 document.addEventListener('input',e=>{const i=e.target.dataset?.i;if(i!=null){nl[i]=e.target.value;put('nomes',nl)}});
 document.addEventListener('submit',e=>{e.preventDefault();const n=$('#nm').value.trim(),c=codigo||($('#cd')?.value||'').toUpperCase().replace(/[^A-Z]/g,'');nome=n;
